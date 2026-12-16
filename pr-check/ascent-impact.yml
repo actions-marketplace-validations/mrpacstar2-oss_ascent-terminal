@@ -1,0 +1,40 @@
+# Optional template. Copy to .github/workflows after openapi.json exists on the base branch.
+# Checks supported request declarations. Risk and review are advisory.
+# A saved-call regression requires the optional calls input. Review runner costs before enabling.
+name: Ascent release impact
+"on":
+  pull_request:
+    paths:
+      - 'openapi.json'
+permissions:
+  contents: read
+jobs:
+  impact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read the approved JSON document
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: baseline
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /openapi.json
+      - name: Read the proposed JSON document from the merge revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: proposal
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /openapi.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Compare request declarations without invoking the API
+        uses: mrpacstar2-oss/ascent-terminal/impact-action@72f76198bb2945174de7b32822e88d6ae3fdcb69
+        with:
+          before: baseline/openapi.json
+          after: proposal/openapi.json
