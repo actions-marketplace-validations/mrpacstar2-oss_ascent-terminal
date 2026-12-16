@@ -1,10 +1,11 @@
 import { assessCoverage } from './coverage.mjs'
 import { analyseImpact } from './impact.mjs'
-import { analyseProject } from './project.mjs'
+import { analyseProject, prepareProjectDraft } from './project.mjs'
+import { verifyMigrationPack } from './pack-import.mjs'
 import { tool, replay } from './tool.mjs'
 
 const versions = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']
-const serverInfo = { name: 'ascent-terminal-replay', version: '1.3.0' }
+const serverInfo = { name: 'ascent-terminal-replay', version: '1.4.0' }
 const record = x => x !== null && typeof x === 'object' && !Array.isArray(x)
 const success = (id, result) => ({ jsonrpc: '2.0', id, result })
 export const failure = (id, code, message) => ({ jsonrpc: '2.0', id, error: { code, message } })
@@ -60,7 +61,82 @@ const projectTool = {
     }
   }
 }
-const tools = [tool, coverageTool, impactTool, projectTool]
+const fileSchema = projectTool.inputSchema.properties.files
+const actor = 'ascentterminal/ai-tool-migration-test-generator'
+const cap = 0.49
+const closed = (properties, required = Object.keys(properties)) =>
+  ({ type: 'object', properties, required, additionalProperties: false })
+const singleRow = schema => ({ anyOf: [schema, { type: 'array', minItems: 1, maxItems: 1, items: schema }] })
+const resultItem = {
+  type: 'object', required: ['format', 'schemaDigest', 'toolCount', 'caseCount', 'tests', 'results'],
+  properties: {
+    format: { const: 'ascent-migration/1' },
+    schemaDigest: { type: 'string', pattern: '^[0-9a-f]{64}$' },
+    toolCount: { type: 'integer', minimum: 1, maximum: 10 },
+    caseCount: { type: 'integer', minimum: 1, maximum: 240 },
+    results: { type: 'array', minItems: 1, maxItems: 10, items: { type: 'object' } },
+    tests: { type: 'array', minItems: 1, maxItems: 240, items: { type: 'object' } }
+  }
+}
+const changes = closed({
+  changes: { type: 'array', minItems: 1, maxItems: 10,
+    items: closed({ before: { type: 'object' }, after: { type: 'object' } }) }
+})
+const draftSchema = {
+  type: 'object', required: ['status', 'schemaDigest', 'proposed_arguments'], additionalProperties: false,
+  properties: {
+    status: { const: 'draft' }, schemaDigest: resultItem.properties.schemaDigest,
+    approved: { const: false }, billable: { const: false }, executed: { const: false },
+    requires_spending_permission: { const: true }, price_usd: { const: cap },
+    server: { const: 'https://mcp.apify.com?tools=actors' }, tool: { const: 'call-actor' },
+    listing: { const: 'https://apify.com/' + actor }, guidance: { type: 'string' }, unit: { type: 'string' },
+    proposed_arguments: closed({ actor: { const: actor }, input: changes,
+      callOptions: closed({ maxTotalChargeUsd: { const: cap } }) })
+  }
+}
+const batchTool = {
+  name: 'prepare_project_batch',
+  description: 'Draft one unsubmitted public migration test batch for uncovered changes. Returns selected schemas. No submission, permission to spend or charge.',
+  annotations: { ...tool.annotations },
+  inputSchema: closed({
+    files: structuredClone(fileSchema),
+    allow: {
+      description: 'Confirm that every selected declaration and value is public. This does not authorize spending.',
+      ...closed({
+        publicSchemas: { type: 'boolean', const: true, description: 'Only true permits a public draft.' },
+        selections: {
+          description: 'One to ten exact file and tool selections with distinct names and missing tests.',
+          type: 'array', minItems: 1, maxItems: 10,
+          items: closed({
+            path: structuredClone(fileSchema.items.properties.path),
+            name: { type: 'string', pattern: '^[A-Za-z][A-Za-z0-9_-]{0,47}$',
+              description: 'Exact tool name or operationId from the selected file.' }
+          })
+        }
+      })
+    },
+    existing: {
+      description: 'Optional previous local draft or one migration dataset item. Used only to detect duplicate inputs.',
+      anyOf: [draftSchema, singleRow(resultItem)]
+    }
+  }, ['files', 'allow'])
+}
+const verifyTool = {
+  name: 'verify_migration_result',
+  description: 'Replay one existing migration result against its trusted original input. Returns counts only. No drafts, submissions, file reads or charges.',
+  annotations: { ...tool.annotations },
+  inputSchema: closed({
+    input: {
+      description: 'Exact original changes or local draft, supplied inline. Keep the full JSON-RPC line within 512 KiB.',
+      anyOf: [changes, draftSchema]
+    },
+    result: {
+      description: 'One ascent-migration/1 item or a single-row JSON dataset. Use the offline CLI for larger exports.',
+      ...singleRow(resultItem)
+    }
+  })
+}
+const tools = [tool, coverageTool, impactTool, projectTool, batchTool, verifyTool]
 const label = new RegExp(tool.inputSchema.properties.calls.items.properties.id.pattern)
 
 function impactReport(args) {
@@ -86,7 +162,62 @@ function projectCounts(args) {
   return counts
 }
 
+function expectKeys(value, required, optional = []) {
+  if (!record(value) || !required.every(k => Object.hasOwn(value, k)) ||
+      Object.keys(value).some(k => !required.includes(k) && !optional.includes(k))) throw new TypeError()
+}
+
+function checkDraft(draft) {
+  // Neither a supplied prior draft nor a future engine change can override the destination or cap.
+  expectKeys(draft, draftSchema.required, Object.keys(draftSchema.properties))
+  for (const [key, value] of Object.entries(draft)) {
+    const field = draftSchema.properties[key]
+    if (Object.hasOwn(field, 'const') && field.const !== value ||
+        field.type === 'string' && typeof value !== 'string') throw new TypeError()
+  }
+  const args = draft.proposed_arguments
+  expectKeys(args, ['actor', 'input', 'callOptions'])
+  expectKeys(args.input, ['changes'])
+  expectKeys(args.callOptions, ['maxTotalChargeUsd'])
+  if (!/^[0-9a-f]{64}$/.test(draft.schemaDigest) ||
+      args.actor !== actor || args.callOptions.maxTotalChargeUsd !== cap) throw new TypeError()
+}
+
+async function prepareBatch(args) {
+  expectKeys(args, ['files', 'allow'], ['existing'])
+  if (args.existing !== undefined) {
+    if (args.existing?.status === 'draft') checkDraft(args.existing)
+    else {
+      const row = Array.isArray(args.existing) && args.existing.length === 1 ? args.existing[0] : args.existing
+      if (row?.format !== 'ascent-migration/1' || !Array.isArray(row.results) ||
+          !Number.isSafeInteger(row.toolCount) || row.toolCount < 1 || row.toolCount > 10 ||
+          row.results.length !== row.toolCount || row.status === 'draft') throw new TypeError()
+    }
+  }
+  const project = analyseProject({ files: args.files })
+  const { status, draft } = await prepareProjectDraft(project, args.allow, args.existing)
+  if (draft) {
+    checkDraft(draft)
+    if (status !== 'ready' || draft.approved !== false || draft.billable !== false || draft.executed !== false ||
+        draft.requires_spending_permission !== true || draft.price_usd !== cap ||
+        draft.tool !== 'call-actor' || draft.server !== 'https://mcp.apify.com?tools=actors') throw new TypeError()
+  } else if (status === 'ready') throw new TypeError()
+  // No project records, file paths, saved calls, prior content or examples in the response.
+  return { status, draft, approved: false, billable: false, executed: false }
+}
+
+function verifyCounts(args) {
+  expectKeys(args, ['input', 'result'])
+  if (args.input?.status === 'draft') checkDraft(args.input)
+  const { toolCount, caseCount, unconfirmedPairs, batches } = verifyMigrationPack(args.input, args.result)
+  const counts = { toolCount, caseCount, unconfirmedPairCount: unconfirmedPairs.length, batchCount: batches.length }
+  if (!Object.values(counts).every(n => Number.isSafeInteger(n) && n >= 0)) throw new TypeError()
+  return counts
+}
+
 function check(name, args) {
+  if (name === batchTool.name) return prepareBatch(args)
+  if (name === verifyTool.name) return verifyCounts(args)
   if (name === projectTool.name) return projectCounts(args)
   if (name === tool.name) return replay(args)
   if (!record(args) || Object.keys(args).some(k => !['before', 'after', 'calls'].includes(k))) throw new TypeError()
@@ -96,7 +227,7 @@ function check(name, args) {
 export function createSession() {
   let version
   let ready = false
-  return message => {
+  return async message => {
     if (!record(message) || message.jsonrpc !== '2.0' || typeof message.method !== 'string' ||
         Object.hasOwn(message, 'result') || Object.hasOwn(message, 'error')) {
       return failure(null, -32600, 'Invalid request.')
@@ -128,11 +259,17 @@ export function createSession() {
     if (method !== 'tools/call') return failure(id, -32601, 'Method not found.')
     if (!tools.some(t => t.name === params.name)) return failure(id, -32602, 'Unknown tool.')
     try {
-      const report = check(params.name, params.arguments)
+      const report = await check(params.name, params.arguments)
       const result = { content: [{ type: 'text', text: JSON.stringify(report) }] }
       if (version >= '2025-06-18') result.structuredContent = report
       return success(id, result)
     } catch (error) {
+      if (params.name === batchTool.name || params.name === verifyTool.name) {
+        const text = params.name === batchTool.name
+          ? 'Check public schema consent, exact file and tool selections, uncovered changes and previous draft or result. No draft issued.'
+          : 'Verification failed. Supply the trusted original changes and one matching migration result. For large packs use node verify-pack.mjs.'
+        return success(id, { isError: true, content: [{ type: 'text', text }] })
+      }
       if (!(error instanceof TypeError)) return failure(id, -32603, 'Local check failed.')
       let text = 'Provide complete before and after tools/list objects and 1 to 50 synthetic calls with unique short IDs, tool names and argument objects. Keep input within 256 KiB, 24 levels and 16,000 values.'
       if (params.name === coverageTool.name) text = 'Use before and after tools lists and 0 to 50 synthetic calls.'

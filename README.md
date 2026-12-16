@@ -4,6 +4,14 @@ Check OpenAPI and AI tool changes before they reach an agent. Run the same saved
 
 [Try the browser example](https://ascentterminal.com/workflows#replay) · [Set up a PR check](https://ascentterminal.com/workflows/pr-check?via=github) · [Connect to the hosted tools](https://ascentterminal.com/connect)
 
+## Install once and check every change
+
+[Download the unsigned desktop bundle](https://github.com/mrpacstar2-oss/ascent-terminal/releases/download/v1.4.0/ascent-terminal.mcpb) · [Verify and install](DESKTOP.md) · [Run with npm or npx](NPX.md) · [Connect an editor](EDITOR-SETUP.md)
+
+Ask your agent to run `review_project_changes` on each change using public declarations and synthetic calls. Save a failing example as a regression test. Use the [pull request check](pr-check/ascent-project.yml) to catch the same problem next time.
+
+For gaps you want to cover, `prepare_project_batch` drafts a single request for up to ten selected public changes. Check previous results first. Review the data and current price, and obtain explicit approval before using the [paid migration generator](https://apify.com/ascentterminal/ai-tool-migration-test-generator) with a $0.49 maximum. Use `verify_migration_result` on the returned test pack before keeping the cases. All six local tools work without an account and cannot start a purchase. Your client may send inputs to its model provider.
+
 ## Review a whole project
 
 [Try five APIs together](https://ascentterminal.com/workflows/project) · [CLI and GitHub Action](PROJECT.md) · [Gemini CLI and VS Code](EDITOR-SETUP.md) · [Claude Code and Codex](PLUGIN.md)

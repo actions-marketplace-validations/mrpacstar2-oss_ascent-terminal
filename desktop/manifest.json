@@ -1,0 +1,56 @@
+{
+  "manifest_version": "0.3",
+  "name": "ascent-terminal",
+  "display_name": "Ascent Project Review (Local)",
+  "version": "1.4.0",
+  "description": "Catch API and AI tool changes that break saved calls. Check up to 25 definitions locally and verify migration tests offline.",
+  "long_description": "Compare flat request schemas in OpenAPI, MCP, OpenAI, Anthropic and Gemini declarations. Supply synthetic examples inline. The tools report regressions, flag gaps and verify saved migration results. An optional draft includes only explicitly selected public changes. No account, credentials, API requests or automatic purchases. Your desktop client may share content with its model provider.",
+  "author": {
+    "name": "Ascent Terminal",
+    "url": "https://ascentterminal.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mrpacstar2-oss/ascent-terminal"
+  },
+  "homepage": "https://ascentterminal.com/workflows/project",
+  "documentation": "https://github.com/mrpacstar2-oss/ascent-terminal/blob/main/DESKTOP.md",
+  "server": {
+    "type": "node",
+    "entry_point": "server.mjs",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/server.mjs"]
+    }
+  },
+  "compatibility": {
+    "runtimes": { "node": ">=20.0.0" }
+  },
+  "tools": [
+    {
+      "name": "replay_saved_calls",
+      "description": "Check which synthetic requests a proposed MCP tool list would reject."
+    },
+    {
+      "name": "check_call_coverage",
+      "description": "Find changed input rules that the saved examples miss."
+    },
+    {
+      "name": "review_release_impact",
+      "description": "Compare two API documents or tool lists and identify regressions and unresolved rules."
+    },
+    {
+      "name": "review_project_changes",
+      "description": "Summarize changes across up to 25 inline JSON definitions by relative path."
+    },
+    {
+      "name": "prepare_project_batch",
+      "description": "Draft a batch for explicitly approved public changes without submitting it or spending money."
+    },
+    {
+      "name": "verify_migration_result",
+      "description": "Check a saved migration result against the original public input and replay its examples offline."
+    }
+  ],
+  "keywords": ["OpenAPI", "MCP", "tool calling", "regression tests", "schema migration"]
+}

@@ -1,6 +1,6 @@
 {
   "name": "ascent",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Review API and agent tool changes locally. Compare request contracts, replay synthetic calls and find missed boundary tests.",
   "author": {
     "name": "Ascent Terminal",

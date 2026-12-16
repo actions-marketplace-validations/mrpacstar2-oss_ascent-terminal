@@ -3,7 +3,8 @@
 Use `review_project_changes` for a summary across files. Run `review_release_impact`
 for details on one API or tool declaration change.
 Use `replay_saved_calls` to identify rejected MCP calls and `check_call_coverage`
-to find gaps in the saved examples.
+to find gaps in the saved examples. Use `prepare_project_batch` for a local
+public draft and `verify_migration_result` to check an existing export.
 It runs on Node.js 20 or newer, with no packages to install, account to create or service to start separately.
 
 ## Connect a client
@@ -30,7 +31,7 @@ There is no listening port, background job or installation step.
 
 ## Review changes across a project
 
-Use `review_project_changes` in local server 1.3.0 to check up to 25 declaration
+Use `review_project_changes` in local server 1.4.0 to check up to 25 declaration
 files together. Pass the documents inline. The server uses each `path` as a
 label and never opens it. Use public declarations and synthetic calls since
 the MCP client can share the input with a model provider.
@@ -83,6 +84,88 @@ change, pass its declarations and calls to `review_release_impact`.
 - Supply up to 50 synthetic calls per baseline file. Keep the complete
   JSON-RPC line within 512 KiB. For larger inputs use the local
   [project CLI](project.mjs) with `--summary`.
+
+## Prepare a public batch without submitting it
+
+Use `prepare_project_batch` only when you have permission to disclose every
+selected schema, including its field names, limits and enum values. The
+client will see those declarations in the draft. The server leaves out
+paths, saved calls and unselected tools. Use `review_project_changes`
+instead when you only need counts.
+
+The previous example already tests the failure at 75. To illustrate a gap,
+use a passing example at 20. Include the exact file and operation in
+`allow.selections`. The file must have a comparable baseline and proposal.
+
+```json
+{
+  "files": [{
+    "path": "catalogue/search.json",
+    "before": {
+      "tools": [{
+        "name": "search",
+        "inputSchema": {
+          "type": "object",
+          "properties": { "limit": { "type": "integer", "maximum": 100 } }
+        }
+      }]
+    },
+    "after": {
+      "tools": [{
+        "name": "search",
+        "inputSchema": {
+          "type": "object",
+          "properties": { "limit": { "type": "integer", "maximum": 40 } }
+        }
+      }]
+    },
+    "calls": [{ "id": "small", "name": "search", "arguments": { "limit": 20 } }]
+  }],
+  "allow": {
+    "publicSchemas": true,
+    "selections": [{ "path": "catalogue/search.json", "name": "search" }]
+  }
+}
+```
+
+Expect `status` to be `ready`, with a local `draft` and `approved`, `executed`
+and `billable` all false. Select 1 to 10 distinct names with untested changes.
+The draft proposes a maximum of $0.49 for the whole batch. This local tool
+cannot submit or pay for a job. Public schema consent grants no spending
+permission. A separate paid run requires explicit authorization after
+reviewing the exact input, current price, spending cap and previous runs.
+
+If you already have a draft or a matching dataset item, pass it as
+`existing`. A matching digest returns `reuse_existing` and a null draft.
+This only detects a repeated input. Check pending runs before ordering
+anything and verify any earlier result locally. An interrupted request
+could still have completed.
+
+## Verify a result locally
+
+Call `verify_migration_result` with two inline JSON values. For a free
+example, use the contents of [migration-input.json](examples/migration-input.json)
+as `input` and [migration-sample.json](examples/migration-sample.json) as
+`result`. Keep the original array order. You should receive these counts.
+
+```json
+{ "toolCount": 2, "caseCount": 3, "unconfirmedPairCount": 0, "batchCount": 2 }
+```
+
+For your own check, use the exact original change set or the local `draft`
+object as `input`. Supply one `ascent-migration/1` item or a single-row JSON
+dataset as `result`. The verifier checks the digest, replays each rejection
+and checks the passing controls. It reports counts only. A positive
+`unconfirmedPairCount` means the sample did not demonstrate a rejection
+for some pairs. Test those changes separately.
+
+Keep each entire request within 512 KiB. For larger projects, run
+`node project.mjs --help` locally. To verify larger results or export
+fixtures, use the [offline verifier](VERIFY-PACK.md).
+
+```sh
+node verify-pack.mjs examples/migration-input.json examples/migration-sample.json --out verified
+```
 
 ## Review a release
 
@@ -203,7 +286,7 @@ examples only. It does not predict runtime behaviour or validate tool outputs.
   and field paths.
 - Supported MCP revisions are `2025-11-25`, `2025-06-18`, `2025-03-26` and
   `2024-11-05`. The server supports initialization, ping, tool discovery and
-  four read-only tools. Results include JSON text and, from `2025-06-18`, structured content.
+  six read-only tools. Results include JSON text and, from `2025-06-18`, structured content.
 
 ## Check what the saved calls miss
 

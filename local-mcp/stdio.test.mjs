@@ -43,7 +43,7 @@ function run(messages, finalNewline = true) {
   return messagesOut
 }
 
-test('negotiates a version, ignores notifications and advertises four local checks', () => {
+test('negotiates a version, ignores notifications and advertises six local tools', () => {
   const replies = run([
     init('future'), rpc('early', 'tools/list'), ready, rpc(undefined, 'notifications/cancelled'),
     rpc('alive', 'ping'), rpc(1, 'tools/list'), rpc(2, 'prompts/list'),
@@ -52,11 +52,11 @@ test('negotiates a version, ignores notifications and advertises four local chec
   assert.deepEqual(replies.map(x => x.id), [0, 'early', 'alive', 1, 2, 3])
   assert.equal(replies[0].result.protocolVersion, '2025-11-25')
   assert.deepEqual(replies[0].result.capabilities, { tools: {} })
-  assert.equal(replies[0].result.serverInfo.version, '1.3.0')
+  assert.equal(replies[0].result.serverInfo.version, '1.4.0')
   assert.equal(replies[1].error.code, -32002)
   assert.deepEqual(replies[2].result, {})
   const { tools } = replies[3].result
-  assert.deepEqual(tools.map(t => t.name), ['replay_saved_calls','check_call_coverage','review_release_impact','review_project_changes'])
+  assert.deepEqual(tools.map(t => t.name), ['replay_saved_calls','check_call_coverage','review_release_impact','review_project_changes','prepare_project_batch','verify_migration_result'])
   const { annotations, inputSchema } = tools[0]
   assert.equal(annotations.readOnlyHint, true)
   assert.equal(annotations.openWorldHint, false)
@@ -95,6 +95,19 @@ test('negotiates a version, ignores notifications and advertises four local chec
   assert.doesNotMatch('../other.json', path)
   assert.doesNotMatch('a/catalogueXjson', path)
   assert.equal(files.items.properties.calls.maxItems, 50)
+  const batch = tools[4], verify = tools[5]
+  for (const item of [batch, verify]) {
+    assert.deepEqual(item.annotations, impact.annotations)
+    assert.equal(item.inputSchema.additionalProperties, false)
+  }
+  assert.deepEqual(batch.inputSchema.required, ['files', 'allow'])
+  assert.deepEqual(batch.inputSchema.properties.files, files)
+  const allow = batch.inputSchema.properties.allow
+  assert.equal(allow.additionalProperties, false)
+  assert.equal(allow.properties.publicSchemas.const, true)
+  assert.equal(allow.properties.selections.maxItems, 10)
+  assert.equal(allow.properties.selections.items.additionalProperties, false)
+  assert.deepEqual(verify.inputSchema.required, ['input', 'result'])
   assert.equal(replies[4].error.code, -32601)
   assert.equal(replies[5].error.code, -32602)
 })
@@ -280,4 +293,140 @@ test('project review refuses unsafe paths, malformed files and requests for draf
     assert.doesNotMatch(JSON.stringify(result), /private-|synthetic-|large|page|size|arguments|draft/i)
   }
   assert.equal(replies.at(-1).result.structuredContent.regressions, 1)
+})
+
+const batchCall = (id, args) => rpc(id, 'tools/call', { name: 'prepare_project_batch', arguments: args })
+const verifyCall = (id, args) => rpc(id, 'tools/call', { name: 'verify_migration_result', arguments: args })
+const selection = { path: pair.path, name: 'page' }
+const authorization = { publicSchemas: true, selections: [selection] }
+const smaller = { id: 'private-id', name: 'page', arguments: { size: 20, trace: 'private-trace' } }
+const publicFile = { ...pair, calls: [smaller] }
+const request = { files: [publicFile], allow: authorization }
+
+function draftFixture() {
+  const reply = run([init(), ready, batchCall(1, request)])[1].result
+  assert.deepEqual(JSON.parse(reply.content[0].text), reply.structuredContent)
+  const { draft } = reply.structuredContent
+  assert.ok(draft)
+  const result = {
+    format: 'ascent-migration/1', schemaDigest: draft.schemaDigest, toolCount: 1, caseCount: 1,
+    results: [{ before: 'page', after: 'page', probes: 2, failures: 1, status: 'incompatibility_reproduced' }],
+    tests: [{
+      id: 'tool-1-case-1', oldCall: { name: 'page', arguments: { size: 75 } },
+      passingControl: { name: 'page', arguments: { size: 20 } },
+      expectedOld: 'accept', expectedNew: 'reject', expectedControl: 'accept', reasons: ['value:size']
+    }]
+  }
+  return { draft, result }
+}
+
+test('public batch retains only the selected public schema pair and enforces the spending boundary', () => {
+  const file = structuredClone(publicFile)
+  file.before.tools[0].description = 'private-comment'
+  file.after.tools[0].inputSchema.properties.size.examples = ['private-example']
+  const other = structuredClone(publicFile)
+  other.path = 'private-second.json'
+  other.calls = []
+  other.before.tools[0].name = other.after.tools[0].name = 'unselected'
+  const args = { files: [file, other], allow: authorization }
+  const replies = run([init(), ready, batchCall(1, args), projectCall(2, { files: args.files }), rpc(3, 'ping')])
+  assert.deepEqual(replies.map(x => x.id), [0, 1, 2, 3])
+  assert.equal(replies[2].result.structuredContent.candidates, 2)
+  const answer = replies[1].result
+  const { draft } = answer.structuredContent
+  assert.deepEqual(answer.structuredContent, { status: 'ready', draft, approved: false, billable: false, executed: false })
+  assert.deepEqual(JSON.parse(answer.content[0].text), answer.structuredContent)
+  assert.equal(draft.status, 'draft')
+  assert.equal(draft.approved, false)
+  assert.equal(draft.billable, false)
+  assert.equal(draft.executed, false)
+  assert.equal(draft.requires_spending_permission, true)
+  assert.equal(draft.price_usd, 0.49)
+  assert.equal(draft.tool, 'call-actor')
+  assert.equal(draft.proposed_arguments.actor, 'ascentterminal/ai-tool-migration-test-generator')
+  assert.deepEqual(draft.proposed_arguments.callOptions, { maxTotalChargeUsd: 0.49 })
+  assert.match(draft.schemaDigest, /^[a-f0-9]{64}$/)
+  assert.deepEqual(draft.proposed_arguments.input.changes.map(item => item.before.name), ['page'])
+  assert.doesNotMatch(JSON.stringify(answer), /private-|synthetic-|unselected/)
+})
+
+test('reuses a local draft or prior result and independently replays the original and the control', () => {
+  const { draft, result } = draftFixture()
+  const input = draft.proposed_arguments.input
+  for (const version of ['2024-11-05', '2025-11-25']) {
+    const replies = run([init(version), ready,
+      batchCall(1, { ...request, existing: draft }),
+      batchCall(2, { ...request, existing: [result] }),
+      verifyCall(3, { input, result }),
+      verifyCall(4, { input: draft, result: [result] })
+    ])
+    for (const { id, result: reply } of replies.slice(1)) {
+      const expected = id <= 2
+        ? { status: 'reuse_existing', draft: null, approved: false, executed: false, billable: false }
+        : { toolCount: 1, caseCount: 1, unconfirmedPairCount: 0, batchCount: 1 }
+      assert.deepEqual(JSON.parse(reply.content[0].text), expected)
+      if (version >= '2025-06-18') assert.deepEqual(reply.structuredContent, expected)
+      else assert.equal('structuredContent' in reply, false)
+      assert.doesNotMatch(JSON.stringify(reply), /private-|page|size|arguments|schemaDigest|proposed_arguments/)
+    }
+  }
+})
+
+test('refuses unsupported selections, pricing overrides and sensitive fields without echoing input', () => {
+  const change = structuredClone(publicFile)
+  change.after.tools[0].inputSchema.properties.apiKey = { type: 'string' }
+  const { draft } = draftFixture()
+  const altered = structuredClone(draft)
+  altered.proposed_arguments.callOptions.maxTotalChargeUsd = 5
+  const bad = [
+    {}, { files: [publicFile] }, { ...request, execute: true }, { ...request, price_usd: 0 },
+    { ...request, actor: 'private-other' }, { ...request, approved: true },
+    { ...request, allow: { ...authorization, publicSchemas: false } },
+    { ...request, allow: { ...authorization, submit: true } },
+    { ...request, allow: { ...authorization, selections: [] } },
+    { ...request, allow: { ...authorization, selections: [{ ...selection, name: 'private-other' }] } },
+    { ...request, allow: { ...authorization, selections: [{ ...selection, path: 'private-other.json' }] } },
+    { ...request, allow: { ...authorization, selections: [selection, selection] } },
+    { ...request, files: [pair] }, { ...request, files: [change] },
+    { ...request, existing: { ...draft, server: 'private-other' } },
+    { ...request, existing: { ...draft, submit: true } },
+    { ...request, existing: altered }, { ...request, existing: { ...draft, approved: true } },
+    { ...request, existing: { ...draft, schemaDigest: '0'.repeat(64) } }
+  ]
+  const replies = run([init(), ready, ...bad.map((args, i) => batchCall(i + 1, args)), batchCall('last', request)])
+  assert.equal(replies.length, bad.length + 2)
+  for (const { result } of replies.slice(1, -1)) {
+    assert.equal(result.isError, true)
+    assert.equal('structuredContent' in result, false)
+    assert.doesNotMatch(JSON.stringify(result), /private-|apiKey|proposed_arguments|schemaDigest/)
+  }
+  assert.equal(replies.at(-1).result.structuredContent.status, 'ready')
+})
+
+test('verification rejects wrong inputs, edited witnesses and unsupported options, then recovers', () => {
+  const { draft, result } = draftFixture()
+  const input = draft.proposed_arguments.input
+  const edit = fields => ({ ...result, tests: [{ ...result.tests[0], ...fields }] })
+  const bad = [
+    {}, { input, result, submit: true }, { input, result, out: 'private-folder' },
+    { input: { ...draft, schemaDigest: '1'.repeat(64) }, result },
+    { input: { ...draft, approved: true }, result },
+    { input, result: [] }, { input, result: [result, result] },
+    { input, result: { ...result, tests: [], caseCount: 0 } },
+    { input, result: { ...result, schemaDigest: '2'.repeat(64) } },
+    { input, result: edit({ oldCall: result.tests[0].passingControl }) },
+    { input, result: edit({ passingControl: result.tests[0].oldCall }) },
+    { input, result: edit({ reasons: ['private-value'] }) }
+  ]
+  const replies = run([init(), ready, ...bad.map((args, i) => verifyCall(i + 1, args)),
+    verifyCall('large', { input, result: { ...result, scope: 'x'.repeat(512 * 1024) } }),
+    verifyCall('last', { input, result })])
+  assert.equal(replies.length, bad.length + 3)
+  for (const { result: answer } of replies.slice(1, -2)) {
+    assert.equal(answer.isError, true)
+    assert.equal('structuredContent' in answer, false)
+    assert.doesNotMatch(JSON.stringify(answer), /private-|schemaDigest|page|size|value:/)
+  }
+  assert.equal(replies.at(-2).error.code, -32600)
+  assert.equal(replies.at(-1).result.structuredContent.caseCount, 1)
 })

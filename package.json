@@ -1,0 +1,33 @@
+{
+  "name": "ascent-terminal",
+  "version": "1.4.0",
+  "private": true,
+  "description": "Compare API changes and replay synthetic agent requests locally using a CLI or MCP over stdio.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "ascent-terminal": "bin/ascent-terminal.mjs"
+  },
+  "files": [
+    "bin/ascent-terminal.mjs",
+    "server.mjs",
+    "impact.mjs",
+    "project.mjs",
+    "local-mcp/check-flat.mjs",
+    "local-mcp/coverage.mjs",
+    "local-mcp/impact.mjs",
+    "local-mcp/openapi.mjs",
+    "local-mcp/project.mjs",
+    "local-mcp/protocol.mjs",
+    "local-mcp/providers.mjs",
+    "local-mcp/replay-calls.mjs",
+    "local-mcp/pack-import.mjs",
+    "local-mcp/tool.mjs",
+    "NPX.md",
+    "LOCAL-MCP.md",
+    "IMPACT.md",
+    "PROJECT.md"
+  ]
+}

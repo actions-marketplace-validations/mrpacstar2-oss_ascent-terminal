@@ -20,7 +20,7 @@ function decode() {
 }
 
 async function flush() {
-  const response = decode()
+  const response = await decode()
   used = 0
   oversized = false
   if (response && !process.stdout.write(JSON.stringify(response) + '\n')) {
