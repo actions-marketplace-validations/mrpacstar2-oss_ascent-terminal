@@ -92,7 +92,13 @@ examples only. It does not predict runtime behaviour or validate tool outputs.
   and field paths.
 - Supported MCP revisions are `2025-11-25`, `2025-06-18`, `2025-03-26` and
   `2024-11-05`. The server supports initialization, ping, tool discovery and
-  one tool. Results include JSON text and, from `2025-06-18`, structured content.
+  two read-only tools. Results include JSON text and, from `2025-06-18`, structured content.
+
+## Check what the saved calls miss
+
+Run `check_call_coverage` with the same three inputs as `replay_saved_calls`. A new page limit of 40 can pass every small request while rejecting 75. Try changing the example calls to an empty array to see the uncovered patterns. Inspect `summary.uncovered`, `gaps` and `review`. An unsupported rule needs human review.
+
+This local tool never drafts or buys anything. Add a synthetic boundary test locally or [review the optional generation workflow](COVERAGE.md) for public examples.
 
 ## Run the offline tests
 

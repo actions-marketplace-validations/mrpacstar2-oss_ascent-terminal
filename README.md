@@ -15,13 +15,24 @@ node pr-check/check.mjs --example passing
 
 The first exits 1. The tool now requires a region and caps page size at 40. Both saved searches break, including the one that never specified a page size. Restoring compatibility makes the second run pass with exit 0.
 
+## Find a gap even when saved calls pass
+
+Run a review with only a small page request. It still works after the maximum drops to 40. The second command flags the missing boundary test.
+
+~~~sh
+node pr-check/check.mjs --before pr-check/tools.json --after examples/reduced-limit.json --calls examples/small.json
+node coverage.mjs --before pr-check/tools.json --after examples/reduced-limit.json --calls examples/small.json
+~~~
+
+[Cover the change](COVERAGE.md) with a synthetic request. Reuse existing results before considering a paid pack. [Verify and keep a pack](VERIFY-PACK.md) including its passing controls. None of these commands sends data.
+
 ## Choose how to run the checks
 
 | Where | Entry point |
 | --- | --- |
 | Agent skill | Review [ascent-pr-review](skills/ascent-pr-review/SKILL.md) and its bundled offline runner. |
 | Pull requests | [Setup guide](pr-check/README.md) and [inert workflow template](pr-check/ascent-pr.yml) for tool-list changes. |
-| Local MCP | Run [server.mjs](LOCAL-MCP.md) over stdio for one offline replay tool. No listening port or service to configure. |
+| Local MCP | Run [server.mjs](LOCAL-MCP.md) over stdio for local replay and coverage checks. No listening port or service to configure. |
 | Hosted MCP | Connect [mcp.json](mcp.json) to 14 read-only tools for synthetic public examples. Remote inputs leave the device. |
 | Existing CI | Call [the composite action](action.yml) from a reviewed workflow as shown below. |
 
@@ -32,12 +43,14 @@ npx skills add mrpacstar2-oss/ascent-terminal --skill ascent-pr-review
 For an existing GitHub Actions job, provision Node.js 20 or newer and supply two snapshots and an approved calls file. Pin a reviewed commit when adopting the action. This example assumes the files have already been checked out. Keep the checker and original fixtures on a trusted base and treat proposed JSON as data. Review your own runner costs before enabling automation.
 
 ~~~yaml
-- uses: mrpacstar2-oss/ascent-terminal@v1.0.0
+- uses: mrpacstar2-oss/ascent-terminal@v1.1.0
   with:
     before: baseline/tools.json
     after: proposal/tools.json
     calls: baseline/calls.json
 ~~~
+
+The action reports `coverage` and `uncovered` in addition to the replay exit status. The advisory exposes only counts and fixed labels. A coverage gap never triggers a purchase or blocks a passing replay.
 
 ## Keep the value of a generated pack
 

@@ -41,7 +41,7 @@ function run(messages, finalNewline = true) {
   return messagesOut
 }
 
-test('negotiates a version, ignores notifications and advertises only the offline checker', () => {
+test('negotiates a version, ignores notifications and advertises both local checks', () => {
   const replies = run([
     init('future'), rpc('early', 'tools/list'), ready, rpc(undefined, 'notifications/cancelled'),
     rpc('alive', 'ping'), rpc(1, 'tools/list'), rpc(2, 'prompts/list'),
@@ -53,7 +53,7 @@ test('negotiates a version, ignores notifications and advertises only the offlin
   assert.equal(replies[1].error.code, -32002)
   assert.deepEqual(replies[2].result, {})
   const { tools } = replies[3].result
-  assert.deepEqual(tools.map(t => t.name), ['replay_saved_calls'])
+  assert.deepEqual(tools.map(t => t.name), ['replay_saved_calls','check_call_coverage'])
   const { annotations, inputSchema } = tools[0]
   assert.equal(annotations.readOnlyHint, true)
   assert.equal(annotations.openWorldHint, false)
@@ -126,4 +126,15 @@ test('bounds incoming lines and recovers after invalid JSON, IDs, version parame
   ])
   assert.deepEqual(replies.map(x => x.error?.code), [-32700, -32600, -32600, -32602, undefined, -32600, undefined])
   assert.deepEqual(replies.at(-1), { jsonrpc: '2.0', id: 99, result: {} })
+})
+
+test('coverage can explain a passing review without calling a tool',()=>{
+  const a={before:list(100),after:list(40),calls:[{id:'small',name:'page',arguments:{size:20}}]}
+  const gap=(id,args)=>rpc(id,'tools/call',{name:'check_call_coverage',arguments:args})
+  const [hello,pass,report,empty,invalid]=run([init(),ready,call(1,a),gap(2,a),gap(3,{...a,calls:[]}),gap(4,{...a,charge:true})])
+  assert.equal(pass.result.structuredContent.summary.passing,1)
+  assert.equal(report.result.structuredContent.summary.uncovered,1)
+  assert.equal(empty.result.structuredContent.status,'gaps')
+  assert.equal(invalid.result.isError,true)
+  assert.equal(JSON.stringify(report.result).includes('arguments'),false)
 })

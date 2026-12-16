@@ -6,7 +6,6 @@ import { tmpdir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
-import { isDeepStrictEqual } from 'node:util'
 
 const home = dirname(fileURLToPath(import.meta.url))
 const runner = join(home, 'ascent.mjs')
@@ -127,14 +126,6 @@ function check(config) {
       if (row.status!=='pass') console.log('Call '+(i+1)+' · '+reason(row)+'.')
     })
     if (config.example==='breaking') console.log('Example only. Try --example passing to check the repair.')
-    // A free draft can help with supported schema changes. No handoff on a demo,
-    // a missing tool, a manual review, a bad baseline or a passing run.
-    if (!config.example && s.regressions && report.results.some(row=>row.status==='block' &&
-        row.after.issues.some(issue=>['required','minimum','maximum','enum','type'].includes(issue.code))) &&
-        !isDeepStrictEqual(calls, [{"id":"page_75","name":"search_catalogue","arguments":{"query":"tea","pageSize":75}},{"id":"quick_search","name":"search_catalogue","arguments":{"query":"coffee"}}])) {
-      console.log('Need more examples for a confirmed regression? Optional public-only migration pack draft at https://ascentterminal.com/workflows/pr-check')
-      console.log('Use invented public definitions only. Never share saved calls or reports. Review price and get approval before any paid run.')
-    }
     return child.status
   } finally { rmSync(temp,{recursive:true,force:true}) }
 }

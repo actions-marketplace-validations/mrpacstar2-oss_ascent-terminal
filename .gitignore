@@ -3,3 +3,8 @@ reports/
 .env
 *.xml
 output/
+draft.json
+review/
+approved.json
+result.json
+!examples/approved.json

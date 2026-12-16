@@ -1,5 +1,5 @@
 name: Ascent Terminal saved calls
-description: Test a proposed MCP schema against approved definitions and synthetic calls. Runs offline with Node 20 or later.
+description: Replay approved MCP calls and report missing boundary tests on a schema change. Offline, Node 20+.
 author: Ascent Terminal
 branding:
   icon: git-pull-request
@@ -14,9 +14,24 @@ inputs:
   calls:
     description: Path to a JSON array of 1 to 50 synthetic calls
     required: true
+outputs:
+  uncovered:
+    description: Number of uncovered patterns in supported declarations, if known
+    value: ${{ steps.coverage.outputs.uncovered }}
+  coverage:
+    description: Advisory outcome of the coverage check
+    value: ${{ steps.coverage.outputs.coverage }}
 runs:
   using: composite
   steps:
+    - name: Identify uncovered rejection patterns
+      id: coverage
+      shell: bash
+      env:
+        ASCENT_BEFORE: ${{ inputs.before }}
+        ASCENT_AFTER: ${{ inputs.after }}
+        ASCENT_CALLS: ${{ inputs.calls }}
+      run: node "$GITHUB_ACTION_PATH/pr-check/advisory.mjs"
     - name: Replay saved calls
       shell: bash
       env:

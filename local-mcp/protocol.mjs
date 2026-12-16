@@ -1,10 +1,17 @@
+import { assessCoverage } from './coverage.mjs'
 import { tool, replay } from './tool.mjs'
 
 const versions = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']
-const serverInfo = { name: 'ascent-terminal-replay', version: '1.0.0' }
+const serverInfo = { name: 'ascent-terminal-replay', version: '1.1.0' }
 const record = x => x !== null && typeof x === 'object' && !Array.isArray(x)
 const success = (id, result) => ({ jsonrpc: '2.0', id, result })
 export const failure = (id, code, message) => ({ jsonrpc: '2.0', id, error: { code, message } })
+
+const coverageTool = structuredClone(tool)
+coverageTool.name = 'check_call_coverage'
+coverageTool.description = 'Check flat tool changes for rejection patterns missed by saved synthetic calls. Returns the affected names and rules without argument values. No tool invocation, network or charge.'
+coverageTool.inputSchema.properties.calls.minItems = 0
+coverageTool.inputSchema.properties.calls.description = 'Up to 50 synthetic requests. Use an empty array to start an inventory of new boundaries.'
 
 export function createSession() {
   let version
@@ -36,12 +43,14 @@ export function createSession() {
     if (!ready) return failure(id, -32002, 'Initialize the session first.')
     if (method === 'tools/list') {
       if (params.cursor !== undefined) return failure(id, -32602, 'This listing has no further pages.')
-      return success(id, { tools: [tool] })
+      return success(id, { tools: [tool, coverageTool] })
     }
     if (method !== 'tools/call') return failure(id, -32601, 'Method not found.')
-    if (params.name !== tool.name) return failure(id, -32602, 'Unknown tool.')
+    if (params.name !== tool.name && params.name !== coverageTool.name) return failure(id, -32602, 'Unknown tool.')
     try {
-      const report = replay(params.arguments)
+      const gap = params.name === coverageTool.name
+      if (gap && (!record(params.arguments) || Object.keys(params.arguments).some(k=>!['before','after','calls'].includes(k)))) throw new TypeError()
+      const report = gap ? assessCoverage(params.arguments) : replay(params.arguments)
       const result = { content: [{ type: 'text', text: JSON.stringify(report) }] }
       if (version >= '2025-06-18') result.structuredContent = report
       return success(id, result)
@@ -49,7 +58,7 @@ export function createSession() {
       if (!(error instanceof TypeError)) return failure(id, -32603, 'Replay failed.')
       return success(id, {
         isError: true,
-        content: [{ type: 'text', text: 'Provide complete before and after tools/list objects and 1 to 50 synthetic calls with unique short IDs, tool names and argument objects. Keep input within 256 KiB, 24 levels and 16,000 values.' }]
+        content: [{ type: 'text', text: params.name === coverageTool.name ? 'Use before and after tools lists and 0 to 50 synthetic calls.' : 'Provide complete before and after tools/list objects and 1 to 50 synthetic calls with unique short IDs, tool names and argument objects. Keep input within 256 KiB, 24 levels and 16,000 values.' }]
       })
     }
   }
