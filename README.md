@@ -2,7 +2,7 @@
 
 Catch a breaking MCP tool change before it reaches an agent. Run the same saved calls on each pull request, repair the incompatible input and keep the examples for the next release.
 
-[Try the browser example](https://ascentterminal.com/workflows#replay) · [Set up a PR check](https://ascentterminal.com/workflows/pr-check?via=github) · [Connect to the hosted tools](https://ascentterminal.com/connect)
+[Try the browser example](https://ascentterminal.com/workflows#replay) Â· [Set up a PR check](https://ascentterminal.com/workflows/pr-check?via=github) Â· [Connect to the hosted tools](https://ascentterminal.com/connect)
 
 ## Reproduce a regression
 
@@ -40,10 +40,12 @@ node coverage.mjs --before pr-check/tools.json --after examples/reduced-limit.js
 npx skills add mrpacstar2-oss/ascent-terminal --skill ascent-pr-review
 ~~~
 
+To adopt the [ready-to-review workflow](pr-check/ascent-coverage.yml), first commit your approved tools and calls as `tests/ascent-pr/tools.json` and `tests/ascent-pr/calls.json`. Review and copy the template to `.github/workflows/ascent-coverage.yml` in your own repository. Choose one workflow per repository. It only checks pull requests changing that tools snapshot. The template pins the action source by commit and requests read-only repository access.
+
 For an existing GitHub Actions job, provision Node.js 20 or newer and supply two snapshots and an approved calls file. Pin a reviewed commit when adopting the action. This example assumes the files have already been checked out. Keep the checker and original fixtures on a trusted base and treat proposed JSON as data. Review your own runner costs before enabling automation.
 
 ~~~yaml
-- uses: mrpacstar2-oss/ascent-terminal@v1.1.0
+- uses: mrpacstar2-oss/ascent-terminal@6af8b2f7c2d9903ecc6e379cbbcb7c3b8af2678c
   with:
     before: baseline/tools.json
     after: proposal/tools.json
@@ -51,6 +53,12 @@ For an existing GitHub Actions job, provision Node.js 20 or newer and supply two
 ~~~
 
 The action reports `coverage` and `uncovered` in addition to the replay exit status. The advisory exposes only counts and fixed labels. A coverage gap never triggers a purchase or blocks a passing replay.
+
+### For an agent already reviewing pull requests
+
+Add the following paragraph to your reviewed project instructions only after installing the skill and choosing the snapshots. It works with the same fixtures as the workflow.
+
+> When a proposed change affects the MCP tools list, use ascent-pr-review from the trusted base. Replay the saved synthetic calls and check coverage even if the replay passes. Explain one example that would expose a missing boundary. Review prior fixtures before generating any new tests. Keep local data private and never initiate paid work during a PR review.
 
 ## Keep the value of a generated pack
 
@@ -74,4 +82,4 @@ This repository contains the local replay server source, agent skill, workflow i
 node --test local-mcp/stdio.test.mjs
 ~~~
 
-Use the Ascent-authored resources for development, evaluation and internal testing, including commercial projects, under the [existing usage terms](https://ascentterminal.com/usage). Keep private inputs and reports out of public repositories. [Privacy](https://ascentterminal.com/privacy) · [Service terms](https://ascentterminal.com/terms)
+Use the Ascent-authored resources for development, evaluation and internal testing, including commercial projects, under the [existing usage terms](https://ascentterminal.com/usage). Keep private inputs and reports out of public repositories. [Privacy](https://ascentterminal.com/privacy) Â· [Service terms](https://ascentterminal.com/terms)
