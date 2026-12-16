@@ -55,7 +55,7 @@ function accepts(s,x){
   if(s.type==='integer'?!Number.isSafeInteger(x):typeof x!==s.type)return false
   if(s.enum&&!s.enum.includes(x))return false
   if(typeof x==='number')return !(x<s.minimum||x>s.maximum)
-  if(typeof x==='string')return !(x.length<s.minLength||x.length>s.maxLength)
+  if(typeof x==='string')return !([...x].length<s.minLength||[...x].length>s.maxLength)
   return true
 }
 function losesValue(old,next){

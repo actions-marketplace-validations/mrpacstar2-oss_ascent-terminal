@@ -1,0 +1,14 @@
+{
+  "name": "ascent-terminal",
+  "description": "Ascent Terminal release checks for API and agent developers.",
+  "owner": {
+    "name": "Ascent Terminal"
+  },
+  "plugins": [
+    {
+      "name": "ascent",
+      "source": "./",
+      "description": "Check release impact and replay synthetic calls against proposed input contracts. Runs locally with Node.js 20+."
+    }
+  ]
+}

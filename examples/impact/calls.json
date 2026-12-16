@@ -1,0 +1,9 @@
+[
+  {
+    "id": "demo",
+    "name": "search_catalogue",
+    "arguments": {
+      "limit": 10
+    }
+  }
+]

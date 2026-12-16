@@ -1,0 +1,52 @@
+name: Ascent release impact
+description: Compare supported request declarations locally with Node.js 24. Fail on removed declarations, saved regressions or input errors.
+inputs:
+  before:
+    description: Complete baseline declaration JSON file
+    required: true
+  after:
+    description: Complete proposed declaration JSON file
+    required: true
+  calls:
+    description: Optional trusted JSON array of saved synthetic calls from the baseline
+    required: false
+    default: ''
+outputs:
+  status:
+    description: clear, risk, review, block or error. Risk and review are advisory.
+    value: ${{ steps.impact.outputs.status }}
+  compared:
+    description: Compared declarations
+    value: ${{ steps.impact.outputs.compared }}
+  added:
+    description: New declarations
+    value: ${{ steps.impact.outputs.added }}
+  removed:
+    description: Removed declarations
+    value: ${{ steps.impact.outputs.removed }}
+  passing:
+    description: Saved calls passing both versions
+    value: ${{ steps.impact.outputs.passing }}
+  regressions:
+    description: Previously accepted saved calls that fail the proposal
+    value: ${{ steps.impact.outputs.regressions }}
+  uncovered:
+    description: Boundary changes without a saved rejection
+    value: ${{ steps.impact.outputs.uncovered }}
+  covered:
+    description: Boundary changes with a saved rejection
+    value: ${{ steps.impact.outputs.covered }}
+  review:
+    description: Items needing manual review
+    value: ${{ steps.impact.outputs.review }}
+runs:
+  using: composite
+  steps:
+    - name: Check supported inputs and saved calls locally
+      id: impact
+      shell: bash
+      env:
+        ASCENT_BEFORE: ${{ inputs.before }}
+        ASCENT_AFTER: ${{ inputs.after }}
+        ASCENT_CALLS: ${{ inputs.calls }}
+      run: node "$GITHUB_ACTION_PATH/check.mjs"

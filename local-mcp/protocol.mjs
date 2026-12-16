@@ -1,8 +1,9 @@
 import { assessCoverage } from './coverage.mjs'
+import { analyseImpact } from './impact.mjs'
 import { tool, replay } from './tool.mjs'
 
 const versions = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']
-const serverInfo = { name: 'ascent-terminal-replay', version: '1.1.0' }
+const serverInfo = { name: 'ascent-terminal-replay', version: '1.2.0' }
 const record = x => x !== null && typeof x === 'object' && !Array.isArray(x)
 const success = (id, result) => ({ jsonrpc: '2.0', id, result })
 export const failure = (id, code, message) => ({ jsonrpc: '2.0', id, error: { code, message } })
@@ -12,6 +13,42 @@ coverageTool.name = 'check_call_coverage'
 coverageTool.description = 'Check flat tool changes for rejection patterns missed by saved synthetic calls. Returns the affected names and rules without argument values. No tool invocation, network or charge.'
 coverageTool.inputSchema.properties.calls.minItems = 0
 coverageTool.inputSchema.properties.calls.description = 'Up to 50 synthetic requests. Use an empty array to start an inventory of new boundaries.'
+
+const declarations = description => ({
+  description,
+  anyOf: [{ type: 'object' }, { type: 'array', items: { type: 'object' }, maxItems: 64 }]
+})
+const impactTool = {
+  name: 'review_release_impact',
+  description: 'Compare flat request schemas before a release. Accepts OpenAPI 3.0/3.1 JSON, MCP, OpenAI, Anthropic and Gemini declarations. Report removed tools, regressions, untested changes and cases for review. Local only. No execution, network access or charge.',
+  annotations: { ...tool.annotations },
+  inputSchema: {
+    type: 'object', required: ['before', 'after'], additionalProperties: false,
+    properties: {
+      before: declarations('Complete baseline OpenAPI document or tool declarations. Omit messages and credentials.'),
+      after: declarations('Complete proposed OpenAPI document or tool declarations. Match by operationId or tool name.'),
+      calls: structuredClone(coverageTool.inputSchema.properties.calls)
+    }
+  }
+}
+const tools = [tool, coverageTool, impactTool]
+const label = new RegExp(tool.inputSchema.properties.calls.items.properties.id.pattern)
+
+function impactReport(args) {
+  // The engine can skip unmatched calls. Validate every call at the protocol boundary.
+  if (args.calls !== undefined && (!Array.isArray(args.calls) || args.calls.length > 50 ||
+      args.calls.some(c => !record(c) || Object.keys(c).length !== 3 ||
+        typeof c.id !== 'string' || !label.test(c.id) || typeof c.name !== 'string' ||
+        !label.test(c.name) || !record(c.arguments)))) throw new TypeError()
+  // Keep examples, normalized schema pairs and candidate inputs out of the client's transcript.
+  return analyseImpact(args).report
+}
+
+function check(name, args) {
+  if (name === tool.name) return replay(args)
+  if (!record(args) || Object.keys(args).some(k => !['before', 'after', 'calls'].includes(k))) throw new TypeError()
+  return name === impactTool.name ? impactReport(args) : assessCoverage(args)
+}
 
 export function createSession() {
   let version
@@ -43,23 +80,21 @@ export function createSession() {
     if (!ready) return failure(id, -32002, 'Initialize the session first.')
     if (method === 'tools/list') {
       if (params.cursor !== undefined) return failure(id, -32602, 'This listing has no further pages.')
-      return success(id, { tools: [tool, coverageTool] })
+      return success(id, { tools })
     }
     if (method !== 'tools/call') return failure(id, -32601, 'Method not found.')
-    if (params.name !== tool.name && params.name !== coverageTool.name) return failure(id, -32602, 'Unknown tool.')
+    if (!tools.some(t => t.name === params.name)) return failure(id, -32602, 'Unknown tool.')
     try {
-      const gap = params.name === coverageTool.name
-      if (gap && (!record(params.arguments) || Object.keys(params.arguments).some(k=>!['before','after','calls'].includes(k)))) throw new TypeError()
-      const report = gap ? assessCoverage(params.arguments) : replay(params.arguments)
+      const report = check(params.name, params.arguments)
       const result = { content: [{ type: 'text', text: JSON.stringify(report) }] }
       if (version >= '2025-06-18') result.structuredContent = report
       return success(id, result)
     } catch (error) {
-      if (!(error instanceof TypeError)) return failure(id, -32603, 'Replay failed.')
-      return success(id, {
-        isError: true,
-        content: [{ type: 'text', text: params.name === coverageTool.name ? 'Use before and after tools lists and 0 to 50 synthetic calls.' : 'Provide complete before and after tools/list objects and 1 to 50 synthetic calls with unique short IDs, tool names and argument objects. Keep input within 256 KiB, 24 levels and 16,000 values.' }]
-      })
+      if (!(error instanceof TypeError)) return failure(id, -32603, 'Local check failed.')
+      let text = 'Provide complete before and after tools/list objects and 1 to 50 synthetic calls with unique short IDs, tool names and argument objects. Keep input within 256 KiB, 24 levels and 16,000 values.'
+      if (params.name === coverageTool.name) text = 'Use before and after tools lists and 0 to 50 synthetic calls.'
+      if (params.name === impactTool.name) text = 'Provide complete before and after OpenAPI JSON or tool declarations. Optionally include up to 50 synthetic calls with unique short IDs, tool names and argument objects.'
+      return success(id, { isError: true, content: [{ type: 'text', text }] })
     }
   }
 }

@@ -1,7 +1,8 @@
-# Replay saved MCP calls locally
+# Review tool releases and replay saved calls locally
 
-Use `replay_saved_calls` to find examples a proposed tool schema would reject.
-The server compares the same arguments against two versions of a tool list.
+Run `review_release_impact` when a pull request changes an API or a tool declaration.
+Use `replay_saved_calls` to identify rejected MCP calls and `check_call_coverage`
+to find gaps in the saved examples.
 It runs on Node.js 20 or newer, with no packages to install, account to create or service to start separately.
 
 ## Connect a client
@@ -26,7 +27,60 @@ The client starts the process and closes its input when finished. Running
 `node server.mjs` directly waits for JSON-RPC messages on standard input.
 There is no listening port, background job or installation step.
 
-## Try a regression
+## Review a release
+
+Give `review_release_impact` two complete JSON documents as `before` and `after`.
+Include up to 50 synthetic `calls` if available. Each call has an `id`, a `name`
+and an `arguments` object. For example, ask the client to compare these
+OpenAI and Anthropic declarations before switching providers.
+
+```json
+{
+  "before": {
+    "tools": [{
+      "type": "function", "name": "page",
+      "parameters": {
+        "type": "object", "required": ["size"],
+        "properties": { "size": { "type": "integer", "maximum": 100 } }
+      }
+    }]
+  },
+  "after": {
+    "tools": [{
+      "name": "page",
+      "input_schema": {
+        "type": "object", "required": ["size"],
+        "properties": { "size": { "type": "integer", "maximum": 40 } }
+      }
+    }]
+  },
+  "calls": [{ "id": "large", "name": "page", "arguments": { "size": 75 } }]
+}
+```
+
+Expect `block` with one regression. Omit `calls` and run again to see `risk`
+with one uncovered rule. Add a synthetic example for each untested change,
+resolve any `review` entries, then repeat against the updated proposal.
+
+| Status | What to inspect |
+| --- | --- |
+| `block` | Check `removed` and `summary.regressions` before releasing. |
+| `review` | Resolve ambiguous matches, unsupported rules or invalid examples. |
+| `risk` | Inspect changed rules in `issues` and their `covered` flags. |
+| `clear` | No issue found in the supported input rules. Test behaviour separately. |
+
+Use MCP, OpenAI, Anthropic or Gemini declarations with up to 64 tools per document.
+For OpenAPI 3.0 or 3.1 JSON, keep `operationId` stable across versions.
+The checker covers flat required JSON bodies and simple query or path parameters
+on bodyless operations. A changed route or request scope needs review. External
+references are never fetched. The check excludes responses and runtime behaviour.
+
+The result contains names, changed rules, counts and review reasons. It omits
+raw calls, documents and API routes. Keep calls within 128 KiB and the entire
+JSON-RPC line within 512 KiB. Send synthetic data only, since your MCP client
+may share input with a model provider.
+
+## Try an MCP regression
 
 Ask your client to call `replay_saved_calls` with these arguments. The original
 tool accepts a page size of 75. The proposed version limits it to 40.
@@ -75,7 +129,7 @@ The overall result gives regressions priority. An invalid baseline or unresolved
 case makes an otherwise passing report `review`. A pass covers the supplied
 examples only. It does not predict runtime behaviour or validate tool outputs.
 
-## Scope and limits
+## Replay scope and server limits
 
 - Provide two complete `tools/list` results, each with up to 64 uniquely named
   tools. Combine any pages first. Supply 1 to 50 synthetic calls with distinct
@@ -92,7 +146,7 @@ examples only. It does not predict runtime behaviour or validate tool outputs.
   and field paths.
 - Supported MCP revisions are `2025-11-25`, `2025-06-18`, `2025-03-26` and
   `2024-11-05`. The server supports initialization, ping, tool discovery and
-  two read-only tools. Results include JSON text and, from `2025-06-18`, structured content.
+  three read-only tools. Results include JSON text and, from `2025-06-18`, structured content.
 
 ## Check what the saved calls miss
 

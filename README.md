@@ -1,8 +1,20 @@
 # Ascent Terminal
 
-Catch a breaking MCP tool change before it reaches an agent. Run the same saved calls on each pull request, repair the incompatible input and keep the examples for the next release.
+Check OpenAPI and AI tool changes before they reach an agent. Run the same saved calls on each pull request, repair the incompatible input and keep the examples for the next release.
 
-[Try the browser example](https://ascentterminal.com/workflows#replay) Â· [Set up a PR check](https://ascentterminal.com/workflows/pr-check?via=github) Â· [Connect to the hosted tools](https://ascentterminal.com/connect)
+[Try the browser example](https://ascentterminal.com/workflows#replay) · [Set up a PR check](https://ascentterminal.com/workflows/pr-check?via=github) · [Connect to the hosted tools](https://ascentterminal.com/connect)
+
+## Check a release across providers
+
+[Try 19 examples or compare your files](https://ascentterminal.com/workflows/impact) · [Install both agent skills](PLUGIN.md) · [Review the GitHub workflow](pr-check/ascent-impact.yml)
+
+Compare OpenAPI 3.0 or 3.1 JSON, MCP, OpenAI, Anthropic and Gemini request declarations. Save a concrete failing request and a passing control. Each check runs locally without making an API call.
+
+~~~sh
+node impact.mjs examples/impact/before.json examples/impact/after.json --calls examples/impact/calls.json --out review-1
+~~~
+
+The example returns 4. A request for 10 rows still passes, but 100 rows now fail. Read the [release guide](IMPACT.md) for interpreting results, adding saved examples and preparing an optional public batch. The [local MCP](LOCAL-MCP.md) exposes the summary via review_release_impact.
 
 ## Reproduce a regression
 
@@ -82,4 +94,4 @@ This repository contains the local replay server source, agent skill, workflow i
 node --test local-mcp/stdio.test.mjs
 ~~~
 
-Use the Ascent-authored resources for development, evaluation and internal testing, including commercial projects, under the [existing usage terms](https://ascentterminal.com/usage). Keep private inputs and reports out of public repositories. [Privacy](https://ascentterminal.com/privacy) Â· [Service terms](https://ascentterminal.com/terms)
+Use the Ascent-authored resources for development, evaluation and internal testing, including commercial projects, under the [existing usage terms](https://ascentterminal.com/usage). Keep private inputs and reports out of public repositories. [Privacy](https://ascentterminal.com/privacy) · [Service terms](https://ascentterminal.com/terms)

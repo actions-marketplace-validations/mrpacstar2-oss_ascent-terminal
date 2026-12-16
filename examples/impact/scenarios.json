@@ -1,0 +1,1132 @@
+[
+  {
+    "label": "Smaller search pages",
+    "before": {
+      "openapi": "3.1.0",
+      "info": {
+        "title": "Synthetic requests",
+        "version": "1"
+      },
+      "paths": {
+        "/items": {
+          "post": {
+            "operationId": "search_catalogue",
+            "requestBody": {
+              "required": true,
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "limit": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 100
+                      }
+                    },
+                    "required": [
+                      "limit"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            },
+            "responses": {
+              "200": {
+                "description": "OK"
+              }
+            }
+          }
+        }
+      }
+    },
+    "after": {
+      "openapi": "3.1.0",
+      "info": {
+        "title": "Synthetic requests",
+        "version": "1"
+      },
+      "paths": {
+        "/items": {
+          "post": {
+            "operationId": "search_catalogue",
+            "requestBody": {
+              "required": true,
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "limit": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 40
+                      }
+                    },
+                    "required": [
+                      "limit"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            },
+            "responses": {
+              "200": {
+                "description": "OK"
+              }
+            }
+          }
+        }
+      }
+    },
+    "calls": [
+      {
+        "id": "demo",
+        "name": "search_catalogue",
+        "arguments": {
+          "limit": 10
+        }
+      }
+    ],
+    "expected": "risk"
+  },
+  {
+    "label": "Region becomes mandatory",
+    "before": {
+      "tools": [
+        {
+          "name": "find_stock",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "region": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    "after": {
+      "tools": [
+        {
+          "name": "find_stock",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "region": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "region"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    "calls": [],
+    "expected": "risk"
+  },
+  {
+    "label": "Delivery option removed",
+    "before": {
+      "tools": [
+        {
+          "type": "function",
+          "strict": false,
+          "name": "quote_delivery",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "speed": {
+                "type": "string",
+                "enum": [
+                  "economy",
+                  "priority"
+                ]
+              }
+            },
+            "required": [
+              "speed"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    "after": {
+      "tools": [
+        {
+          "type": "function",
+          "strict": false,
+          "name": "quote_delivery",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "speed": {
+                "type": "string",
+                "enum": [
+                  "economy"
+                ]
+              }
+            },
+            "required": [
+              "speed"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    "calls": [
+      {
+        "id": "demo",
+        "name": "quote_delivery",
+        "arguments": {
+          "speed": "economy"
+        }
+      }
+    ],
+    "expected": "risk"
+  },
+  {
+    "label": "Shorter dispatch notes",
+    "before": {
+      "tools": [
+        {
+          "name": "dispatch",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "note": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "note"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    "after": {
+      "tools": [
+        {
+          "name": "dispatch",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "note": {
+                "type": "string",
+                "maxLength": 24
+              }
+            },
+            "required": [
+              "note"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    "calls": [],
+    "expected": "risk"
+  },
+  {
+    "label": "Fractional units rejected",
+    "before": {
+      "tools": [
+        {
+          "functionDeclarations": [
+            {
+              "name": "portion_recipe",
+              "parametersJsonSchema": {
+                "type": "object",
+                "properties": {
+                  "units": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "units"
+                ],
+                "additionalProperties": false
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "after": {
+      "tools": [
+        {
+          "functionDeclarations": [
+            {
+              "name": "portion_recipe",
+              "parametersJsonSchema": {
+                "type": "object",
+                "properties": {
+                  "units": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "units"
+                ],
+                "additionalProperties": false
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "calls": [],
+    "expected": "risk"
+  },
+  {
+    "label": "New minimum order",
+    "before": {
+      "openapi": "3.1.0",
+      "info": {
+        "title": "Synthetic requests",
+        "version": "1"
+      },
+      "paths": {
+        "/items": {
+          "post": {
+            "operationId": "reserve_units",
+            "requestBody": {
+              "required": true,
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "qty": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 50
+                      }
+                    },
+                    "required": [
+                      "qty"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            },
+            "responses": {
+              "200": {
+                "description": "OK"
+              }
+            }
+          }
+        }
+      }
+    },
+    "after": {
+      "openapi": "3.1.0",
+      "info": {
+        "title": "Synthetic requests",
+        "version": "1"
+      },
+      "paths": {
+        "/items": {
+          "post": {
+            "operationId": "reserve_units",
+            "requestBody": {
+              "required": true,
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "qty": {
+                        "type": "integer",
+                        "minimum": 5,
+                        "maximum": 50
+                      }
+                    },
+                    "required": [
+                      "qty"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            },
+            "responses": {
+              "200": {
+                "description": "OK"
+              }
+            }
+          }
+        }
+      }
+    },
+    "calls": [
+      {
+        "id": "demo",
+        "name": "reserve_units",
+        "arguments": {
+          "qty": 1
+        }
+      }
+    ],
+    "expected": "block"
+  },
+  {
+    "label": "Saved currency still accepted",
+    "before": {
+      "tools": [
+        {
+          "name": "list_prices",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "currency": {
+                "type": "string",
+                "enum": [
+                  "GBP"
+                ]
+              }
+            },
+            "required": [
+              "currency"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    "after": {
+      "tools": [
+        {
+          "name": "list_prices",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "currency": {
+                "type": "string",
+                "enum": [
+                  "EUR",
+                  "GBP"
+                ]
+              }
+            },
+            "required": [
+              "currency"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    "calls": [
+      {
+        "id": "demo",
+        "name": "list_prices",
+        "arguments": {
+          "currency": "GBP"
+        }
+      }
+    ],
+    "expected": "clear"
+  },
+  {
+    "label": "Longer booking code",
+    "before": {
+      "tools": [
+        {
+          "name": "find_booking",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    "after": {
+      "tools": [
+        {
+          "name": "find_booking",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "minLength": 4
+              }
+            },
+            "required": [
+              "code"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    "calls": [
+      {
+        "id": "demo",
+        "name": "find_booking",
+        "arguments": {
+          "code": "A42"
+        }
+      }
+    ],
+    "expected": "block"
+  },
+  {
+    "label": "OpenAI to Anthropic",
+    "before": {
+      "tools": [
+        {
+          "type": "function",
+          "strict": false,
+          "name": "locate_item",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "shop": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    "after": {
+      "tools": [
+        {
+          "name": "locate_item",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "shop": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "shop"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    "calls": [],
+    "expected": "risk"
+  },
+  {
+    "label": "Gemini to MCP",
+    "before": {
+      "tools": [
+        {
+          "functionDeclarations": [
+            {
+              "name": "export_rows",
+              "parametersJsonSchema": {
+                "type": "object",
+                "properties": {
+                  "size": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 500
+                  }
+                },
+                "required": [
+                  "size"
+                ],
+                "additionalProperties": false
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "after": {
+      "tools": [
+        {
+          "name": "export_rows",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "size": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "size"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    "calls": [],
+    "expected": "risk"
+  },
+  {
+    "label": "Anthropic to OpenAI",
+    "before": {
+      "tools": [
+        {
+          "name": "list_invoices",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "paid": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "paid"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    "after": {
+      "tools": [
+        {
+          "type": "function",
+          "strict": false,
+          "name": "list_invoices",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "paid": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "paid"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    "calls": [
+      {
+        "id": "demo",
+        "name": "list_invoices",
+        "arguments": {
+          "paid": false
+        }
+      }
+    ],
+    "expected": "clear"
+  },
+  {
+    "label": "Unknown fields closed",
+    "before": {
+      "tools": [
+        {
+          "name": "new_task",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "task": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "additionalProperties": true
+          }
+        }
+      ]
+    },
+    "after": {
+      "tools": [
+        {
+          "name": "new_task",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "task": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    "calls": [],
+    "expected": "risk"
+  },
+  {
+    "label": "Optional field removed",
+    "before": {
+      "openapi": "3.1.0",
+      "info": {
+        "title": "Synthetic requests",
+        "version": "1"
+      },
+      "paths": {
+        "/items": {
+          "post": {
+            "operationId": "amend_order",
+            "requestBody": {
+              "required": true,
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      },
+                      "rush": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            },
+            "responses": {
+              "200": {
+                "description": "OK"
+              }
+            }
+          }
+        }
+      }
+    },
+    "after": {
+      "openapi": "3.1.0",
+      "info": {
+        "title": "Synthetic requests",
+        "version": "1"
+      },
+      "paths": {
+        "/items": {
+          "post": {
+            "operationId": "amend_order",
+            "requestBody": {
+              "required": true,
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            },
+            "responses": {
+              "200": {
+                "description": "OK"
+              }
+            }
+          }
+        }
+      }
+    },
+    "calls": [],
+    "expected": "risk"
+  },
+  {
+    "label": "Required field relaxed",
+    "before": {
+      "tools": [
+        {
+          "functionDeclarations": [
+            {
+              "name": "queue_item",
+              "parametersJsonSchema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title"
+                ],
+                "additionalProperties": false
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "after": {
+      "tools": [
+        {
+          "functionDeclarations": [
+            {
+              "name": "queue_item",
+              "parametersJsonSchema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "calls": [
+      {
+        "id": "demo",
+        "name": "queue_item",
+        "arguments": {
+          "title": "Tea"
+        }
+      }
+    ],
+    "expected": "clear"
+  },
+  {
+    "label": "Flag changes to text",
+    "before": {
+      "tools": [
+        {
+          "type": "function",
+          "strict": false,
+          "name": "book_table",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "outdoor": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "outdoor"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    "after": {
+      "tools": [
+        {
+          "type": "function",
+          "strict": false,
+          "name": "book_table",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "outdoor": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "outdoor"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    "calls": [
+      {
+        "id": "demo",
+        "name": "book_table",
+        "arguments": {
+          "outdoor": true
+        }
+      }
+    ],
+    "expected": "block"
+  },
+  {
+    "label": "Unsupported nested input",
+    "before": {
+      "tools": [
+        {
+          "name": "store_ticket",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "entry": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "entry"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    "after": {
+      "tools": [
+        {
+          "name": "store_ticket",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "entry": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "entry"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    "calls": [],
+    "expected": "review"
+  },
+  {
+    "label": "Previously invalid call",
+    "before": {
+      "openapi": "3.1.0",
+      "info": {
+        "title": "Synthetic requests",
+        "version": "1"
+      },
+      "paths": {
+        "/items": {
+          "post": {
+            "operationId": "quote_guests",
+            "requestBody": {
+              "required": true,
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "qty": {
+                        "type": "integer",
+                        "minimum": 2,
+                        "maximum": 12
+                      }
+                    },
+                    "required": [
+                      "qty"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            },
+            "responses": {
+              "200": {
+                "description": "OK"
+              }
+            }
+          }
+        }
+      }
+    },
+    "after": {
+      "openapi": "3.1.0",
+      "info": {
+        "title": "Synthetic requests",
+        "version": "1"
+      },
+      "paths": {
+        "/items": {
+          "post": {
+            "operationId": "quote_guests",
+            "requestBody": {
+              "required": true,
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "qty": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 12
+                      }
+                    },
+                    "required": [
+                      "qty"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            },
+            "responses": {
+              "200": {
+                "description": "OK"
+              }
+            }
+          }
+        }
+      }
+    },
+    "calls": [
+      {
+        "id": "demo",
+        "name": "quote_guests",
+        "arguments": {
+          "qty": 1
+        }
+      }
+    ],
+    "expected": "review"
+  },
+  {
+    "label": "Two rules change at once",
+    "before": {
+      "tools": [
+        {
+          "name": "find_trains",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 200
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    "after": {
+      "tools": [
+        {
+          "name": "find_trains",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 60
+              },
+              "zone": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "zone"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    "calls": [],
+    "expected": "risk"
+  },
+  {
+    "label": "Enum order only",
+    "before": {
+      "tools": [
+        {
+          "type": "function",
+          "strict": false,
+          "name": "select_size",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "size": {
+                "type": "string",
+                "enum": [
+                  "S",
+                  "M",
+                  "L"
+                ]
+              }
+            },
+            "required": [
+              "size"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    "after": {
+      "tools": [
+        {
+          "type": "function",
+          "strict": false,
+          "name": "select_size",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "size": {
+                "type": "string",
+                "enum": [
+                  "L",
+                  "M",
+                  "S"
+                ]
+              }
+            },
+            "required": [
+              "size"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    "calls": [
+      {
+        "id": "demo",
+        "name": "select_size",
+        "arguments": {
+          "size": "M"
+        }
+      }
+    ],
+    "expected": "clear"
+  }
+]
