@@ -1,6 +1,7 @@
 # Review tool releases and replay saved calls locally
 
-Run `review_release_impact` when a pull request changes an API or a tool declaration.
+Use `review_project_changes` for a summary across files. Run `review_release_impact`
+for details on one API or tool declaration change.
 Use `replay_saved_calls` to identify rejected MCP calls and `check_call_coverage`
 to find gaps in the saved examples.
 It runs on Node.js 20 or newer, with no packages to install, account to create or service to start separately.
@@ -26,6 +27,62 @@ path below with the path to your copy.
 The client starts the process and closes its input when finished. Running
 `node server.mjs` directly waits for JSON-RPC messages on standard input.
 There is no listening port, background job or installation step.
+
+## Review changes across a project
+
+Use `review_project_changes` in local server 1.3.0 to check up to 25 declaration
+files together. Pass the documents inline. The server uses each `path` as a
+label and never opens it. Use public declarations and synthetic calls since
+the MCP client can share the input with a model provider.
+
+For example, a release can narrow a search limit and introduce a second tool.
+
+```json
+{
+  "files": [
+    {
+      "path": "catalogue/search.json",
+      "before": {
+        "tools": [{
+          "name": "search",
+          "inputSchema": {
+            "type": "object",
+            "properties": { "limit": { "type": "integer", "maximum": 100 } }
+          }
+        }]
+      },
+      "after": {
+        "tools": [{
+          "name": "search",
+          "inputSchema": {
+            "type": "object",
+            "properties": { "limit": { "type": "integer", "maximum": 40 } }
+          }
+        }]
+      },
+      "calls": [{ "id": "wide", "name": "search", "arguments": { "limit": 75 } }]
+    },
+    {
+      "path": "catalogue/count.json",
+      "after": { "tools": [{ "name": "count", "inputSchema": { "type": "object" } }] }
+    }
+  ]
+}
+```
+
+Expect `block` with `files` equal to 2, `addedFiles` equal to 1 and
+`regressions` equal to 1. The project tool returns a status and numeric counts
+only. It omits paths, names, schemas, arguments and generated examples. It
+cannot prepare a draft, submit a job or spend money. For details on a single
+change, pass its declarations and calls to `review_release_impact`.
+
+- Include a unique relative `.json` path for each file. Match paths exactly,
+  including case. Use up to eight slash-separated parts and 200 characters.
+- Omit `before` for an addition or `after` for a removal. A rename counts as
+  a removal and an addition. A removed file blocks the release check.
+- Supply up to 50 synthetic calls per baseline file. Keep the complete
+  JSON-RPC line within 512 KiB. For larger inputs use the local
+  [project CLI](project.mjs) with `--summary`.
 
 ## Review a release
 
@@ -146,7 +203,7 @@ examples only. It does not predict runtime behaviour or validate tool outputs.
   and field paths.
 - Supported MCP revisions are `2025-11-25`, `2025-06-18`, `2025-03-26` and
   `2024-11-05`. The server supports initialization, ping, tool discovery and
-  three read-only tools. Results include JSON text and, from `2025-06-18`, structured content.
+  four read-only tools. Results include JSON text and, from `2025-06-18`, structured content.
 
 ## Check what the saved calls miss
 

@@ -1,9 +1,10 @@
 import { assessCoverage } from './coverage.mjs'
 import { analyseImpact } from './impact.mjs'
+import { analyseProject } from './project.mjs'
 import { tool, replay } from './tool.mjs'
 
 const versions = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']
-const serverInfo = { name: 'ascent-terminal-replay', version: '1.2.0' }
+const serverInfo = { name: 'ascent-terminal-replay', version: '1.3.0' }
 const record = x => x !== null && typeof x === 'object' && !Array.isArray(x)
 const success = (id, result) => ({ jsonrpc: '2.0', id, result })
 export const failure = (id, code, message) => ({ jsonrpc: '2.0', id, error: { code, message } })
@@ -31,7 +32,35 @@ const impactTool = {
     }
   }
 }
-const tools = [tool, coverageTool, impactTool]
+const projectTool = {
+  name: 'review_project_changes',
+  description: 'Compare up to 25 public or synthetic declaration files by relative path. Returns only status and counts. Supply documents inline. No file reads, network requests, draft creation, tool execution or charges.',
+  annotations: { ...tool.annotations },
+  inputSchema: {
+    type: 'object', required: ['files'], additionalProperties: false,
+    properties: {
+      files: {
+        type: 'array', minItems: 1, maxItems: 25,
+        description: 'One entry per distinct JSON path. Keep the whole JSON-RPC line within 512 KiB.',
+        items: {
+          type: 'object', required: ['path'], additionalProperties: false,
+          anyOf: [{ required: ['before'] }, { required: ['after'] }],
+          properties: {
+            path: {
+              type: 'string', maxLength: 200,
+              pattern: '^(?:[A-Za-z0-9][A-Za-z0-9_.-]{0,63}/){0,7}[A-Za-z0-9][A-Za-z0-9_.-]{0,58}\\.json$',
+              description: 'Unique relative .json label, up to eight slash-separated parts. No device names or trailing dots.'
+            },
+            before: declarations('Complete baseline declaration. Omit only for a new file.'),
+            after: declarations('Complete proposed declaration. Omit only for a removed file.'),
+            calls: structuredClone(coverageTool.inputSchema.properties.calls)
+          }
+        }
+      }
+    }
+  }
+}
+const tools = [tool, coverageTool, impactTool, projectTool]
 const label = new RegExp(tool.inputSchema.properties.calls.items.properties.id.pattern)
 
 function impactReport(args) {
@@ -44,7 +73,21 @@ function impactReport(args) {
   return analyseImpact(args).report
 }
 
+function projectCounts(args) {
+  // Never forward per-file records, examples, public selections or future report metadata.
+  const { status, summary } = analyseProject(args).report
+  if (!['clear', 'risk', 'review', 'block'].includes(status)) throw new TypeError()
+  const counts = { status }
+  for (const key of ['files', 'addedFiles', 'removedFiles', 'compared', 'added', 'removed',
+    'passing', 'regressions', 'uncovered', 'covered', 'review', 'candidates']) {
+    if (!Number.isSafeInteger(summary[key]) || summary[key] < 0) throw new TypeError()
+    counts[key] = summary[key]
+  }
+  return counts
+}
+
 function check(name, args) {
+  if (name === projectTool.name) return projectCounts(args)
   if (name === tool.name) return replay(args)
   if (!record(args) || Object.keys(args).some(k => !['before', 'after', 'calls'].includes(k))) throw new TypeError()
   return name === impactTool.name ? impactReport(args) : assessCoverage(args)
@@ -94,6 +137,7 @@ export function createSession() {
       let text = 'Provide complete before and after tools/list objects and 1 to 50 synthetic calls with unique short IDs, tool names and argument objects. Keep input within 256 KiB, 24 levels and 16,000 values.'
       if (params.name === coverageTool.name) text = 'Use before and after tools lists and 0 to 50 synthetic calls.'
       if (params.name === impactTool.name) text = 'Provide complete before and after OpenAPI JSON or tool declarations. Optionally include up to 50 synthetic calls with unique short IDs, tool names and argument objects.'
+      if (params.name === projectTool.name) text = 'Supply 1 to 25 distinct relative .json paths in files. Include before, after or both as inline declarations. Use up to 50 synthetic calls per baseline.'
       return success(id, { isError: true, content: [{ type: 'text', text }] })
     }
   }

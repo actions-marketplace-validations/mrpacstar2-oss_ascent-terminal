@@ -1,0 +1,21 @@
+{
+  "tools": [
+    {
+      "functionDeclarations": [
+        {
+          "name": "queue_item",
+          "parametersJsonSchema": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      ]
+    }
+  ]
+}

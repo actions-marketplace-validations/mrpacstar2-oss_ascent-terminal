@@ -1,0 +1,24 @@
+{
+  "tools": [
+    {
+      "type": "function",
+      "strict": false,
+      "name": "quote_delivery",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "speed": {
+            "type": "string",
+            "enum": [
+              "economy"
+            ]
+          }
+        },
+        "required": [
+          "speed"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

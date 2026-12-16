@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { replaySavedCalls } from './replay-calls.mjs'
 import { analyseImpact } from './impact.mjs'
+import { analyseProject } from './project.mjs'
 
 const server = fileURLToPath(new URL('../server.mjs', import.meta.url))
 const rpc = (id, method, params) => ({ jsonrpc: '2.0', id, method, params })
@@ -42,7 +43,7 @@ function run(messages, finalNewline = true) {
   return messagesOut
 }
 
-test('negotiates a version, ignores notifications and advertises three local checks', () => {
+test('negotiates a version, ignores notifications and advertises four local checks', () => {
   const replies = run([
     init('future'), rpc('early', 'tools/list'), ready, rpc(undefined, 'notifications/cancelled'),
     rpc('alive', 'ping'), rpc(1, 'tools/list'), rpc(2, 'prompts/list'),
@@ -51,10 +52,11 @@ test('negotiates a version, ignores notifications and advertises three local che
   assert.deepEqual(replies.map(x => x.id), [0, 'early', 'alive', 1, 2, 3])
   assert.equal(replies[0].result.protocolVersion, '2025-11-25')
   assert.deepEqual(replies[0].result.capabilities, { tools: {} })
+  assert.equal(replies[0].result.serverInfo.version, '1.3.0')
   assert.equal(replies[1].error.code, -32002)
   assert.deepEqual(replies[2].result, {})
   const { tools } = replies[3].result
-  assert.deepEqual(tools.map(t => t.name), ['replay_saved_calls','check_call_coverage','review_release_impact'])
+  assert.deepEqual(tools.map(t => t.name), ['replay_saved_calls','check_call_coverage','review_release_impact','review_project_changes'])
   const { annotations, inputSchema } = tools[0]
   assert.equal(annotations.readOnlyHint, true)
   assert.equal(annotations.openWorldHint, false)
@@ -77,6 +79,22 @@ test('negotiates a version, ignores notifications and advertises three local che
   assert.equal(impact.inputSchema.additionalProperties, false)
   assert.equal(impact.inputSchema.properties.calls.minItems, 0)
   assert.equal(impact.inputSchema.properties.calls.maxItems, 50)
+  const project = tools[3]
+  assert.deepEqual(project.annotations, impact.annotations)
+  assert.deepEqual(project.inputSchema.required, ['files'])
+  assert.equal(project.inputSchema.additionalProperties, false)
+  const { files } = project.inputSchema.properties
+  assert.equal(files.minItems, 1)
+  assert.equal(files.maxItems, 25)
+  assert.deepEqual(files.items.required, ['path'])
+  assert.equal(files.items.additionalProperties, false)
+  assert.deepEqual(files.items.anyOf, [{ required: ['before'] }, { required: ['after'] }])
+  assert.deepEqual(Object.keys(files.items.properties).sort(), ['after', 'before', 'calls', 'path'])
+  const path = new RegExp(files.items.properties.path.pattern)
+  assert.match('public/shop/catalogue.json', path)
+  assert.doesNotMatch('../other.json', path)
+  assert.doesNotMatch('a/catalogueXjson', path)
+  assert.equal(files.items.properties.calls.maxItems, 50)
   assert.equal(replies[4].error.code, -32601)
   assert.equal(replies[5].error.code, -32602)
 })
@@ -206,4 +224,60 @@ test('release impact refuses action flags, malformed calls and paginated inputs,
   const last = replies.at(-1).result
   assert.equal('structuredContent' in last, false)
   assert.equal(JSON.parse(last.content[0].text).status, 'risk')
+})
+
+const projectCall = (id, args) => rpc(id, 'tools/call', { name: 'review_project_changes', arguments: args })
+const pair = { path: 'private-folder/private-page.json', ...sample }
+const projectKeys = ['status', 'files', 'addedFiles', 'removedFiles', 'compared', 'added', 'removed',
+  'passing', 'regressions', 'uncovered', 'covered', 'review', 'candidates']
+
+test('project review returns only status and numeric counts across files and protocol revisions', () => {
+  const cases = [
+    { files: [pair, { path: 'private-added.json', after: list(20) }, { path: 'private-gone.json', before: list(10) }] },
+    { files: [{ ...pair, before: api(100), after: api(50), calls: [] }] },
+    { files: [{ ...pair, before: api(100), after: api(100, '/private-other'), calls: [] }] },
+    { files: [{ ...pair, after: pair.before }] }
+  ]
+  for (const version of ['2025-03-26', '2025-11-25']) {
+    const replies = run([init(version), ready, ...cases.map((args, i) => projectCall(i + 1, args))]).slice(1)
+    assert.equal(replies.length, cases.length)
+    assert.deepEqual(replies.map(r => JSON.parse(r.result.content[0].text).status),
+      ['block', 'risk', 'review', 'clear'])
+    for (const [i, { result }] of replies.entries()) {
+      const { status, summary } = analyseProject(cases[i]).report
+      const counts = JSON.parse(result.content[0].text)
+      assert.deepEqual(counts, { status, ...summary })
+      assert.deepEqual(Object.keys(counts).sort(), [...projectKeys].sort())
+      for (const key of projectKeys.slice(1)) assert.ok(Number.isSafeInteger(counts[key]) && counts[key] >= 0)
+      const expected = { content: [{ type: 'text', text: JSON.stringify(counts) }] }
+      if (version >= '2025-06-18') expected.structuredContent = counts
+      assert.deepEqual(result, expected)
+      assert.doesNotMatch(JSON.stringify(result), /private-|synthetic-|large|page|size|arguments|draft|schema/i)
+    }
+  }
+})
+
+test('project review refuses unsafe paths, malformed files and requests for drafts, then recovers', () => {
+  const files = [pair]
+  const invalid = [
+    null, {}, { files: [] }, { files, allow: {} }, { files, draft: true }, { files, execute: true },
+    { files, existing: {} }, { files: [{ ...pair, out: 'private-out' }] },
+    { files: [pair, { ...pair, path: 'PRIVATE-folder/private-page.json' }] },
+    { files: [{ path: 'private-empty.json' }] },
+    { files: [{ ...pair, path: '../private-path.json' }] },
+    { files: [{ ...pair, before: { ...sample.before, nextCursor: 'private-more' } }] },
+    { files: [{ ...pair, calls: [sample.calls[0], sample.calls[0]] }] },
+    { files: [{ ...pair, calls: [{ ...sample.calls[0], submit: true }] }] },
+    { files: [{ path: pair.path, after: sample.after, calls: sample.calls }] },
+    { files: Array.from({ length: 26 }, (_, i) => ({ ...pair, path: 'private-' + i + '.json' })) }
+  ]
+  const replies = run([init(), ready, ...invalid.map((args, i) => projectCall(i + 1, args)),
+    projectCall('last', { files })])
+  assert.equal(replies.length, invalid.length + 2)
+  for (const { result } of replies.slice(1, -1)) {
+    assert.equal(result.isError, true)
+    assert.equal('structuredContent' in result, false)
+    assert.doesNotMatch(JSON.stringify(result), /private-|synthetic-|large|page|size|arguments|draft/i)
+  }
+  assert.equal(replies.at(-1).result.structuredContent.regressions, 1)
 })

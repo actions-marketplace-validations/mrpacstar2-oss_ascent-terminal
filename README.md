@@ -4,6 +4,18 @@ Check OpenAPI and AI tool changes before they reach an agent. Run the same saved
 
 [Try the browser example](https://ascentterminal.com/workflows#replay) · [Set up a PR check](https://ascentterminal.com/workflows/pr-check?via=github) · [Connect to the hosted tools](https://ascentterminal.com/connect)
 
+## Review a whole project
+
+[Try five APIs together](https://ascentterminal.com/workflows/project) · [CLI and GitHub Action](PROJECT.md) · [Gemini CLI and VS Code](EDITOR-SETUP.md) · [Claude Code and Codex](PLUGIN.md)
+
+Find which files broke existing requests and which changes need more tests. Compare up to 25 definitions per review.
+
+~~~sh
+node project.mjs --before examples/project/before --after examples/project/after --calls examples/project/calls --summary
+~~~
+
+The example reports one failed booking request and two tools needing tests. Summary mode prints counts and returns 0 for completed checks. Use the [pull request workflow](pr-check/ascent-project.yml) to block confirmed regressions. The [local MCP server](LOCAL-MCP.md) exposes review_project_changes for small comparisons. All checks work offline.
+
 ## Check a release across providers
 
 [Try 19 examples or compare your files](https://ascentterminal.com/workflows/impact) · [Install both agent skills](PLUGIN.md) · [Review the GitHub workflow](pr-check/ascent-impact.yml)

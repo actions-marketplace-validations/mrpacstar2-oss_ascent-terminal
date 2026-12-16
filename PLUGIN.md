@@ -7,12 +7,16 @@ Choose one installation method. The two skills use Node.js 20 or later and run t
 | Could a new request schema break an existing client? | `/ascent:ascent-release-impact` | [ascent-release-impact](skills/ascent-release-impact/SKILL.md) |
 | Do saved requests still work, and what did they miss? | `/ascent:ascent-pr-review` | [ascent-pr-review](skills/ascent-pr-review/SKILL.md) |
 
+## Multi-file reviews
+
+Use [project review](PROJECT.md) to compare folders of API or agent definitions. The bundled release skill can review up to 25 JSON files with synthetic calls. For another editor, use the [Gemini CLI and VS Code guide](EDITOR-SETUP.md).
+
 ## Claude Code
 
 Review the [plugin manifest](.claude-plugin/plugin.json), [catalogue](.claude-plugin/marketplace.json) and skill scripts first. This is Ascent Terminal's own GitHub marketplace. From the project you want to review, run the following command in a terminal.
 
 ~~~sh
-claude plugin install ascent --marketplace "mrpacstar2-oss/ascent-terminal#v1.2.0" --scope local
+claude plugin install ascent --marketplace "mrpacstar2-oss/ascent-terminal#v1.3.0" --scope local
 claude plugin details ascent@ascent-terminal
 ~~~
 
@@ -21,13 +25,13 @@ The marketplace is registered in your user settings. Local scope enables the plu
 If your CLI lacks the one-command option, register the same marketplace and install the plugin separately.
 
 ~~~sh
-claude plugin marketplace add "mrpacstar2-oss/ascent-terminal#v1.2.0"
+claude plugin marketplace add "mrpacstar2-oss/ascent-terminal#v1.3.0"
 claude plugin install ascent@ascent-terminal --scope local
 ~~~
 
 ## Codex and other skill clients
 
-Use the [Skills CLI](https://github.com/vercel-labs/skills) to inspect the repository and choose skills. This alternative tracks the repository's current version. For a fixed revision, copy each complete skill folder from the [reviewed release](https://github.com/mrpacstar2-oss/ascent-terminal/releases/tag/v1.2.0) into the project's skill directory instead. Keep the bundled scripts beside each skill.
+Use the [Skills CLI](https://github.com/vercel-labs/skills) to inspect the repository and choose skills. This alternative tracks the repository's current version. For a fixed revision, copy each complete skill folder from the [reviewed release](https://github.com/mrpacstar2-oss/ascent-terminal/releases/tag/v1.3.0) into the project's skill directory instead. Keep the bundled scripts beside each skill.
 
 ~~~sh
 npx skills add mrpacstar2-oss/ascent-terminal --list

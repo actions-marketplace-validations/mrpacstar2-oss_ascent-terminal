@@ -1,0 +1,9 @@
+[
+  {
+    "id": "demo",
+    "name": "quote_delivery",
+    "arguments": {
+      "speed": "economy"
+    }
+  }
+]

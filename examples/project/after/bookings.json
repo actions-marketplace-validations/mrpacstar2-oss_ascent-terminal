@@ -1,0 +1,20 @@
+{
+  "tools": [
+    {
+      "name": "find_booking",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 4
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

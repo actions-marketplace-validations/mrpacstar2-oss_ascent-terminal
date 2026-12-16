@@ -1,0 +1,9 @@
+[
+  {
+    "id": "demo",
+    "name": "list_prices",
+    "arguments": {
+      "currency": "GBP"
+    }
+  }
+]

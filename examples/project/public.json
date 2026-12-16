@@ -1,0 +1,13 @@
+{
+  "publicSchemas": true,
+  "selections": [
+    {
+      "path": "catalogue.json",
+      "name": "search_catalogue"
+    },
+    {
+      "path": "delivery.json",
+      "name": "quote_delivery"
+    }
+  ]
+}

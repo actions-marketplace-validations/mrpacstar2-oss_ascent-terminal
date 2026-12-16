@@ -1,0 +1,64 @@
+name: Ascent project release check
+description: Compare up to 25 JSON request definitions across two local checkouts with Node.js 24. Outputs counts only.
+inputs:
+  before:
+    description: Trusted base path in the form baseline/contracts, relative to the workspace
+    required: true
+  after:
+    description: Merge path in a separate checkout, for example proposal/contracts
+    required: true
+  calls:
+    description: Optional synthetic calls at baseline/contracts-calls in the trusted base checkout, matching each definition by relative path
+    required: false
+    default: ''
+outputs:
+  status:
+    description: clear, risk, review, block or error. Risk and review are advisory.
+    value: ${{ steps.project.outputs.status }}
+  files:
+    description: Definition paths in the comparison
+    value: ${{ steps.project.outputs.files }}
+  addedFiles:
+    description: New files, advisory only
+    value: ${{ steps.project.outputs.addedFiles }}
+  removedFiles:
+    description: Removed files, blocking
+    value: ${{ steps.project.outputs.removedFiles }}
+  compared:
+    description: Compared declarations
+    value: ${{ steps.project.outputs.compared }}
+  added:
+    description: New declarations
+    value: ${{ steps.project.outputs.added }}
+  removed:
+    description: Removed declarations
+    value: ${{ steps.project.outputs.removed }}
+  passing:
+    description: Saved calls passing both versions
+    value: ${{ steps.project.outputs.passing }}
+  regressions:
+    description: Previously accepted saved calls that fail the proposal
+    value: ${{ steps.project.outputs.regressions }}
+  uncovered:
+    description: Changed boundaries without a saved rejection
+    value: ${{ steps.project.outputs.uncovered }}
+  covered:
+    description: Changed boundaries with a saved rejection
+    value: ${{ steps.project.outputs.covered }}
+  review:
+    description: Items needing manual review
+    value: ${{ steps.project.outputs.review }}
+  candidates:
+    description: Candidates for additional test coverage
+    value: ${{ steps.project.outputs.candidates }}
+runs:
+  using: composite
+  steps:
+    - name: Compare JSON definitions locally
+      id: project
+      shell: bash
+      env:
+        ASCENT_BEFORE: ${{ inputs.before }}
+        ASCENT_AFTER: ${{ inputs.after }}
+        ASCENT_CALLS: ${{ inputs.calls }}
+      run: node "$GITHUB_ACTION_PATH/check.mjs"

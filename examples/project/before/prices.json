@@ -1,0 +1,22 @@
+{
+  "tools": [
+    {
+      "name": "list_prices",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "enum": [
+              "GBP"
+            ]
+          }
+        },
+        "required": [
+          "currency"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}
