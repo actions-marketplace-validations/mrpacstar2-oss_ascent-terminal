@@ -1,0 +1,46 @@
+# Optional template. Review runner costs before copying to .github/workflows.
+# Put up to 25 JSON definitions under contracts/ and match synthetic examples
+# by relative path under contracts-calls/ on the trusted base branch only.
+# Removal of a file or declaration and saved-call regressions block the check.
+# New files, risk and review are advisory. No API operations are run.
+name: Ascent project release check
+"on":
+  pull_request:
+    paths:
+      - 'contracts'
+      - 'contracts/**'
+permissions:
+  contents: read
+jobs:
+  project:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Read the base definitions and optional trusted calls
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: baseline
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /contracts
+            /contracts-calls
+      - name: Read only the proposed definitions from the merge revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: proposal
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /contracts
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Compare definitions with the pinned checker
+        uses: mrpacstar2-oss/ascent-terminal/project-action@9647656179bcb3a431c9559d5b806fe27509546a
+        with:
+          before: baseline/contracts
+          after: proposal/contracts
+          calls: baseline/contracts-calls
