@@ -6,11 +6,21 @@ Check OpenAPI and AI tool changes before they reach an agent. Run the same saved
 
 ## Install once and check every change
 
+[Choose your agent or editor](https://ascentterminal.com/workflows/install?via=github) · [See both skills on AgentSkill](https://agentskill.sh/@mrpacstar2-oss) · [Local MCP registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/com.ascentterminal%2Fproject-review/versions/latest)
+
 [Download the unsigned desktop bundle](https://github.com/mrpacstar2-oss/ascent-terminal/releases/download/v1.4.0/ascent-terminal.mcpb) · [Verify and install](DESKTOP.md) · [Run with npm or npx](NPX.md) · [Connect an editor](EDITOR-SETUP.md)
 
 Ask your agent to run `review_project_changes` on each change using public declarations and synthetic calls. Save a failing example as a regression test. Use the [pull request check](pr-check/ascent-project.yml) to catch the same problem next time.
 
 For gaps you want to cover, `prepare_project_batch` drafts a single request for up to ten selected public changes. Check previous results first. Review the data and current price, and obtain explicit approval before using the [paid migration generator](https://apify.com/ascentterminal/ai-tool-migration-test-generator) with a $0.49 maximum. Use `verify_migration_result` on the returned test pack before keeping the cases. All six local tools work without an account and cannot start a purchase. Your client may send inputs to its model provider.
+
+### Give your agent a recurring review task
+
+Add this instruction to the project only if you want local checks on future API edits. Choose the [six-tool local setup](https://ascentterminal.com/workflows/install?via=github#desktop) first. Use public definitions and synthetic examples.
+
+> When a tool declaration changes, run `review_project_changes` on the baseline, proposed declarations and saved synthetic calls. Explain each regression with `review_release_impact`. Show one failing request and a corrected version, or say which bounds remain untested. Suggest a case to save for the next pull request. Check for an existing pack before proposing new tests. Never send a schema or make a purchase.
+
+If you need additional tests, [review the four optional Apify tools and current prices](https://ascentterminal.com/workflows/install?via=github#packs). The [migration workflow](https://ascentterminal.com/workflows/install?via=github#apify) explains how to verify a returned pack and reuse the cases across releases.
 
 ## Review a whole project
 
