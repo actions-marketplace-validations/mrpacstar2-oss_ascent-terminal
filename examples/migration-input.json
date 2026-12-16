@@ -1,0 +1,88 @@
+{
+  "changes": [
+    {
+      "before": {
+        "name": "lookup_order",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "order_id": {
+              "type": "string"
+            },
+            "market": {
+              "type": "string",
+              "enum": [
+                "uk",
+                "fr",
+                "de"
+              ]
+            }
+          },
+          "required": [
+            "order_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "after": {
+        "name": "lookup_order",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "order_id": {
+              "type": "string"
+            },
+            "market": {
+              "type": "string",
+              "enum": [
+                "uk",
+                "fr"
+              ]
+            }
+          },
+          "required": [
+            "order_id",
+            "market"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "before": {
+        "name": "check_stock",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "quantity": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "quantity"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "after": {
+        "name": "check_stock",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "quantity": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 50
+            }
+          },
+          "required": [
+            "quantity"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

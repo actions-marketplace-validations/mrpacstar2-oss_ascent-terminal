@@ -1,0 +1,56 @@
+import { tool, replay } from './tool.mjs'
+
+const versions = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']
+const serverInfo = { name: 'ascent-terminal-replay', version: '1.0.0' }
+const record = x => x !== null && typeof x === 'object' && !Array.isArray(x)
+const success = (id, result) => ({ jsonrpc: '2.0', id, result })
+export const failure = (id, code, message) => ({ jsonrpc: '2.0', id, error: { code, message } })
+
+export function createSession() {
+  let version
+  let ready = false
+  return message => {
+    if (!record(message) || message.jsonrpc !== '2.0' || typeof message.method !== 'string' ||
+        Object.hasOwn(message, 'result') || Object.hasOwn(message, 'error')) {
+      return failure(null, -32600, 'Invalid request.')
+    }
+    const { id, method, params = {} } = message
+    if (!Object.hasOwn(message, 'id')) {
+      if (method === 'notifications/initialized' && version && record(params)) ready = true
+      return // Notifications never have a response.
+    }
+    if (typeof id !== 'string' && !Number.isSafeInteger(id)) {
+      return failure(null, -32600, 'Invalid request ID.')
+    }
+    if (!record(params)) return failure(id, -32602, 'Expected object parameters.')
+    if (method === 'ping') return success(id, {})
+    if (method === 'initialize') {
+      if (version) return failure(id, -32600, 'Session already initialized.')
+      if (typeof params.protocolVersion !== 'string' || !record(params.capabilities) ||
+          typeof params.clientInfo?.name !== 'string' || typeof params.clientInfo.version !== 'string') {
+        return failure(id, -32602, 'Provide protocolVersion, capabilities and clientInfo.')
+      }
+      version = versions.includes(params.protocolVersion) ? params.protocolVersion : versions[0]
+      return success(id, { protocolVersion: version, capabilities: { tools: {} }, serverInfo })
+    }
+    if (!ready) return failure(id, -32002, 'Initialize the session first.')
+    if (method === 'tools/list') {
+      if (params.cursor !== undefined) return failure(id, -32602, 'This listing has no further pages.')
+      return success(id, { tools: [tool] })
+    }
+    if (method !== 'tools/call') return failure(id, -32601, 'Method not found.')
+    if (params.name !== tool.name) return failure(id, -32602, 'Unknown tool.')
+    try {
+      const report = replay(params.arguments)
+      const result = { content: [{ type: 'text', text: JSON.stringify(report) }] }
+      if (version >= '2025-06-18') result.structuredContent = report
+      return success(id, result)
+    } catch (error) {
+      if (!(error instanceof TypeError)) return failure(id, -32603, 'Replay failed.')
+      return success(id, {
+        isError: true,
+        content: [{ type: 'text', text: 'Provide complete before and after tools/list objects and 1 to 50 synthetic calls with unique short IDs, tool names and argument objects. Keep input within 256 KiB, 24 levels and 16,000 values.' }]
+      })
+    }
+  }
+}

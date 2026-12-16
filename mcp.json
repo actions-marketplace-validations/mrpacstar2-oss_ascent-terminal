@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "ascent-terminal": {
+      "url": "https://www.ascentterminal.com/v1/mcp"
+    }
+  }
+}

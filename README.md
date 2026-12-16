@@ -1,0 +1,64 @@
+# Ascent Terminal
+
+Catch a breaking MCP tool change before it reaches an agent. Run the same saved calls on each pull request, repair the incompatible input and keep the examples for the next release.
+
+[Try the browser example](https://ascentterminal.com/workflows#replay) · [Set up a PR check](https://ascentterminal.com/workflows/pr-check?via=github) · [Connect to the hosted tools](https://ascentterminal.com/connect)
+
+## Reproduce a regression
+
+Use Node.js 20 or newer. No package installation or account is required. From this repository, run each command separately.
+
+~~~sh
+node pr-check/check.mjs --example breaking
+node pr-check/check.mjs --example passing
+~~~
+
+The first exits 1. The tool now requires a region and caps page size at 40. Both saved searches break, including the one that never specified a page size. Restoring compatibility makes the second run pass with exit 0.
+
+## Choose how to run the checks
+
+| Where | Entry point |
+| --- | --- |
+| Agent skill | Review [ascent-pr-review](skills/ascent-pr-review/SKILL.md) and its bundled offline runner. |
+| Pull requests | [Setup guide](pr-check/README.md) and [inert workflow template](pr-check/ascent-pr.yml) for tool-list changes. |
+| Local MCP | Run [server.mjs](LOCAL-MCP.md) over stdio for one offline replay tool. No listening port or service to configure. |
+| Hosted MCP | Connect [mcp.json](mcp.json) to 14 read-only tools for synthetic public examples. Remote inputs leave the device. |
+| Existing CI | Call [the composite action](action.yml) from a reviewed workflow as shown below. |
+
+~~~sh
+npx skills add mrpacstar2-oss/ascent-terminal --skill ascent-pr-review
+~~~
+
+For an existing GitHub Actions job, provision Node.js 20 or newer and supply two snapshots and an approved calls file. Pin a reviewed commit when adopting the action. This example assumes the files have already been checked out. Keep the checker and original fixtures on a trusted base and treat proposed JSON as data. Review your own runner costs before enabling automation.
+
+~~~yaml
+- uses: mrpacstar2-oss/ascent-terminal@v1.0.0
+  with:
+    before: baseline/tools.json
+    after: proposal/tools.json
+    calls: baseline/calls.json
+~~~
+
+## Keep the value of a generated pack
+
+Fix a blocked call locally first. You may already have all the coverage you need. For a wider search across inputs, the optional [migration generator](https://ascentterminal.com/workflows/pr-check?via=github#coverage) costs $0.49 per reproduced pack on Apify at publication. A pack covers up to ten supported flat tool pairs. Verify the price and the input first. Use invented public aliases. Never share private code, transcripts, customer data or saved calls.
+
+The hosted prepare_migration_pack tool prepares a free draft. It cannot buy or run a pack. Obtain explicit approval before any charge. Never resubmit an unresolved run. None of the checks here starts a paid service.
+
+Try the free example. Convert one result into calls you can rerun locally. The converter checks each original failure and each passing control before writing a new file.
+
+~~~sh
+node convert-pack.mjs examples/migration-input.json examples/migration-sample.json output-calls.json
+~~~
+
+Keep the original definitions as the baseline for those calls. Review the examples and merge only relevant ones into your own tests. See the [local converter](https://ascentterminal.com/workflows/pr-check?via=github#import) for a browser alternative.
+
+## Scope and permissions
+
+This repository contains the local replay server source, agent skill, workflow integration and examples. The hosted service provides the broader online catalogue. Run the local protocol tests with the command below.
+
+~~~sh
+node --test local-mcp/stdio.test.mjs
+~~~
+
+Use the Ascent-authored resources for development, evaluation and internal testing, including commercial projects, under the [existing usage terms](https://ascentterminal.com/usage). Keep private inputs and reports out of public repositories. [Privacy](https://ascentterminal.com/privacy) · [Service terms](https://ascentterminal.com/terms)

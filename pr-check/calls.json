@@ -1,0 +1,17 @@
+[
+  {
+    "id": "page_75",
+    "name": "search_catalogue",
+    "arguments": {
+      "query": "tea",
+      "pageSize": 75
+    }
+  },
+  {
+    "id": "quick_search",
+    "name": "search_catalogue",
+    "arguments": {
+      "query": "coffee"
+    }
+  }
+]

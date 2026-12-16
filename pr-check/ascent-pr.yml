@@ -1,0 +1,39 @@
+# Optional template. Install the starter on your base branch first. See README.md.
+name: Ascent saved calls
+"on":
+  pull_request:
+    paths:
+      - 'tests/ascent-pr/tools.json'
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read checker, saved calls and original tools from the base branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: baseline
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tests/ascent-pr/check.mjs
+            /tests/ascent-pr/ascent.mjs
+            /tests/ascent-pr/tools.json
+            /tests/ascent-pr/calls.json
+      - name: Read only the proposed tool list from the merge revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: proposal
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /tests/ascent-pr/tools.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Replay saved calls without invoking tools
+        run: node baseline/tests/ascent-pr/check.mjs --after proposal/tests/ascent-pr/tools.json --junit "$RUNNER_TEMP/ascent-pr.xml"

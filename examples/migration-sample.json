@@ -1,0 +1,91 @@
+{
+  "format": "ascent-migration/1",
+  "schemaDigest": "558449bf8f4f2e8bc9235abc90103d68850287a95fa57e59a3d6676e03f6d10b",
+  "toolCount": 2,
+  "caseCount": 3,
+  "results": [
+    {
+      "before": "lookup_order",
+      "after": "lookup_order",
+      "probes": 8,
+      "failures": 2,
+      "status": "incompatibility_reproduced"
+    },
+    {
+      "before": "check_stock",
+      "after": "check_stock",
+      "probes": 5,
+      "failures": 1,
+      "status": "incompatibility_reproduced"
+    }
+  ],
+  "tests": [
+    {
+      "id": "tool-1-case-1",
+      "oldCall": {
+        "name": "lookup_order",
+        "arguments": {
+          "order_id": "demo"
+        }
+      },
+      "expectedOld": "accept",
+      "expectedNew": "reject",
+      "reasons": [
+        "required:market"
+      ],
+      "passingControl": {
+        "name": "lookup_order",
+        "arguments": {
+          "market": "uk",
+          "order_id": "demo"
+        }
+      },
+      "expectedControl": "accept"
+    },
+    {
+      "id": "tool-1-case-2",
+      "oldCall": {
+        "name": "lookup_order",
+        "arguments": {
+          "market": "de",
+          "order_id": "demo"
+        }
+      },
+      "expectedOld": "accept",
+      "expectedNew": "reject",
+      "reasons": [
+        "value:market"
+      ],
+      "passingControl": {
+        "name": "lookup_order",
+        "arguments": {
+          "market": "uk",
+          "order_id": "demo"
+        }
+      },
+      "expectedControl": "accept"
+    },
+    {
+      "id": "tool-2-case-1",
+      "oldCall": {
+        "name": "check_stock",
+        "arguments": {
+          "quantity": 1
+        }
+      },
+      "expectedOld": "accept",
+      "expectedNew": "reject",
+      "reasons": [
+        "value:quantity"
+      ],
+      "passingControl": {
+        "name": "check_stock",
+        "arguments": {
+          "quantity": 2
+        }
+      },
+      "expectedControl": "accept"
+    }
+  ],
+  "scope": "Offline flat input checks. The passing control uses synthetic values, not a conversion of the old business data. No live requests. No witness cannot prove compatibility."
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.ascentterminal/ascent-terminal",
+  "title": "Ascent Terminal",
+  "description": "Replay saved MCP calls on pull requests, check schema changes and prepare migration tests.",
+  "version": "2026-12-16.1",
+  "websiteUrl": "https://ascentterminal.com/connect",
+  "icons": [
+    {
+      "src": "https://ascentterminal.com/favicon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": [
+        "any"
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://www.ascentterminal.com/v1/mcp"
+    }
+  ],
+  "repository": {
+    "url": "https://github.com/mrpacstar2-oss/ascent-terminal",
+    "source": "github"
+  }
+}

@@ -1,0 +1,27 @@
+name: Ascent Terminal saved calls
+description: Test a proposed MCP schema against approved definitions and synthetic calls. Runs offline with Node 20 or later.
+author: Ascent Terminal
+branding:
+  icon: git-pull-request
+  color: blue
+inputs:
+  before:
+    description: Path to a complete approved tools list
+    required: true
+  after:
+    description: Path to the proposed complete tools list
+    required: true
+  calls:
+    description: Path to a JSON array of 1 to 50 synthetic calls
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Replay saved calls
+      shell: bash
+      env:
+        ASCENT_BEFORE: ${{ inputs.before }}
+        ASCENT_AFTER: ${{ inputs.after }}
+        ASCENT_CALLS: ${{ inputs.calls }}
+      run: |
+        node "$GITHUB_ACTION_PATH/pr-check/check.mjs" --before "$ASCENT_BEFORE" --after "$ASCENT_AFTER" --calls "$ASCENT_CALLS"
