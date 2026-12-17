@@ -34,18 +34,28 @@ function guard(doc){
   walk(doc,0)
 }
 
+// A typed MCP reply may explicitly declare that no tools are available. An empty
+// bare array or generic tools wrapper does not identify a provider or a retirement.
 function envelope(doc){
-  if(Array.isArray(doc))return doc
+  if(Array.isArray(doc))return {list:doc,explicitMcp:false,mcp:false,localOnly:false}
   if(!record(doc))invalid()
-  if(has(doc,'result')){
+  const rpc=has(doc,'result')
+  if(rpc){
     if(!shape(doc,['jsonrpc','id','result'])||doc.jsonrpc!=='2.0'||
        !(typeof doc.id==='string'||Number.isSafeInteger(doc.id))||!record(doc.result)||
        !Array.isArray(doc.result.tools))invalid()
     doc=doc.result
   }
-  if(has(doc,'functionDeclarations')||has(doc,'function_declarations'))return [doc]
-  if(!shape(doc,['tools','nextCursor','_meta'])||!Array.isArray(doc.tools)||doc.nextCursor!=null)invalid()
-  return doc.tools
+  if(!rpc&&(has(doc,'functionDeclarations')||has(doc,'function_declarations')))
+    return {list:[doc],explicitMcp:false,mcp:false,localOnly:false}
+  const hints=['resultType','ttlMs','cacheScope']
+  const modern=hints.some(k=>has(doc,k))
+  if(!shape(doc,['tools','nextCursor','_meta',...hints])||!Array.isArray(doc.tools)||doc.nextCursor!=null)invalid()
+  if(modern&&(doc.resultType!=='complete'||!Number.isSafeInteger(doc.ttlMs)||doc.ttlMs<0||
+    !['public','private'].includes(doc.cacheScope)||has(doc,'nextCursor')||
+    (has(doc,'_meta')&&!record(doc._meta))))invalid()
+  return {list:doc.tools,explicitMcp:rpc||modern,mcp:rpc||modern||has(doc,'nextCursor')||has(doc,'_meta'),
+    localOnly:modern&&doc.cacheScope==='private'}
 }
 function kind(x){
   if(!record(x))return null
@@ -56,6 +66,17 @@ function kind(x){
   if(x.type==='function'||has(x,'function'))matches.push('openai')
   if(matches.length>1)invalid()
   return matches[0]??null
+}
+
+
+// The browser replay can also validate ordinary non-flat calls. Unwrap the
+// list without changing any input rules or copying result IDs/cache metadata.
+export function readMcpReplaySnapshot(doc){
+  guard(doc)
+  const snap=envelope(doc)
+  if(snap.list.length>64||(!snap.list.length&&!snap.explicitMcp)||
+     snap.list.some(t=>kind(t)!=='mcp'))invalid()
+  return {tools:snap.list,localOnly:snap.localOnly}
 }
 
 // Only Google's native Schema form uses upper-case types and decimal strings for
@@ -138,12 +159,14 @@ function declaration(x,source){
 // effective schemas, or set strict explicitly when preparing an example.
 export function readProvider(doc){
   guard(doc)
-  const list=envelope(doc)
+  const {list,explicitMcp,mcp,localOnly}=envelope(doc)
   if(list.length>64)invalid()
   const sources=new Set(list.map(kind).filter(Boolean))
+  const explicitEmpty=list.length===0&&explicitMcp
+  if(explicitEmpty)sources.add('mcp')
   if(sources.size!==1)invalid()
   const [source]=sources
-  if(record(doc)&&(has(doc,'result')||has(doc,'nextCursor')||has(doc,'_meta'))&&source!=='mcp')invalid()
+  if(mcp&&source!=='mcp')invalid()
   let entries=list
   if(source==='gemini'){
     entries=[]
@@ -164,5 +187,6 @@ export function readProvider(doc){
     try{tools.push(declaration(item,source))}
     catch{review.push({index,reason:'unsupported_declaration'})}
   }
-  return {tools,review,source,identities:Object.fromEntries(tools.map(t=>[t.name,'function']))}
+  return {tools,review,source,identities:Object.fromEntries(tools.map(t=>[t.name,'function'])),
+    ...(explicitEmpty?{explicitEmpty:true}:{}),...(localOnly?{localOnly:true}:{})}
 }

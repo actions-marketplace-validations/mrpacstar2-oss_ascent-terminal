@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ascent Gate"
+  short_description: "Replay a changed API limit before you merge"
+  default_prompt: "Use $ascent-gate to check a staged tool declaration against its baseline and explain any untested change."

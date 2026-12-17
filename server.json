@@ -3,7 +3,7 @@
   "name": "com.ascentterminal/ascent-terminal",
   "title": "Ascent Terminal",
   "description": "Replay saved MCP calls on pull requests, check schema changes and prepare migration tests.",
-  "version": "2026-12-16.1",
+  "version": "2026-12-17.1",
   "websiteUrl": "https://ascentterminal.com/connect",
   "icons": [
     {

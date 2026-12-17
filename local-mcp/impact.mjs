@@ -95,6 +95,8 @@ function ruleLabel(g,pair){
 /** @param {{before: unknown,after: unknown,calls?: any[]}} input */
 export function analyseImpact({before,after,calls=[]}){
   const a=read(before),b=read(after)
+  // Don't interpret a different provider's missing/empty catalogue as MCP retirement.
+  if((a.explicitEmpty&&b.source!=='mcp')||(b.explicitEmpty&&a.source!=='mcp'))invalid()
   if(!Array.isArray(calls)||calls.length>50)invalid()
   bounded(calls,131072)
   const review=[...a.review.map(x=>({...x,side:'before'})),...b.review.map(x=>({...x,side:'after'}))]
@@ -155,11 +157,11 @@ export function analyseImpact({before,after,calls=[]}){
     summary:{compared,added:added.length,removed:removed.length,passing,regressions,uncovered,covered,review:review.length},
     issues,added,removed,review,executed:false,billable:false,
     scope:'Supported flat request declarations and synthetic calls only. No network or runtime validation.'}
-  return {report,example,pairs,candidates}
+  return {report,example,pairs,candidates,...(a.localOnly||b.localOnly?{localOnly:true}:{})}
 }
 
 export function approvedBatch(result,names){
-  if(result.report.summary.review||result.report.summary.removed||!Array.isArray(names)||
+  if(result.localOnly||result.report.summary.review||result.report.summary.removed||!Array.isArray(names)||
      names.length<1||names.length>10||new Set(names).size!==names.length)invalid()
   const chosen=result.candidates.filter(p=>names.includes(p.before.name))
   if(chosen.length!==names.length)invalid()

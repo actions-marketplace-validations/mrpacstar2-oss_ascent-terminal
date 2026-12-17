@@ -4,6 +4,16 @@ Check OpenAPI and AI tool changes before they reach an agent. Run the same saved
 
 [Try the browser example](https://ascentterminal.com/workflows#replay) · [Set up a PR check](https://ascentterminal.com/workflows/pr-check?via=github) · [Connect to the hosted tools](https://ascentterminal.com/connect)
 
+## The request that passed hid the one that broke
+
+A saved request for **20** items still passes when the maximum falls from 100 to 40. Check **41**, keep the test, and catch it on the next change.
+
+~~~sh
+node standalone/ascent-gate.mjs --demo
+~~~
+
+[Review the checker](standalone/ascent-gate.mjs) and [checksum](standalone/ascent-gate.mjs.sha256) first. This source preview needs Node 20+, no account, and no dependencies. [Check a staged declaration](GATE.md) or [review the optional agent skill](skills/ascent-gate/SKILL.md). Neither installs a job or starts a paid run. The v1.4.0 release below does **not** include Gate.
+
 ## Install once and check every change
 
 [Choose your agent or editor](https://ascentterminal.com/workflows/install?via=github) · [See both skills on AgentSkill](https://agentskill.sh/@mrpacstar2-oss) · [Local MCP registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/com.ascentterminal%2Fproject-review/versions/latest)

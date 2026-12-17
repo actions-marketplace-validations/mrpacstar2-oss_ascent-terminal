@@ -1,14 +1,14 @@
 {
   "name": "ascent-terminal",
-  "version": "1.4.0",
-  "private": true,
-  "description": "Compare API changes and replay synthetic agent requests locally using a CLI or MCP over stdio.",
+  "version": "1.5.0",
+  "description": "Catch API and AI tool changes before merge, replay a synthetic boundary test, or serve local MCP over stdio.",
   "type": "module",
   "engines": {
     "node": ">=20"
   },
   "bin": {
-    "ascent-terminal": "bin/ascent-terminal.mjs"
+    "ascent-terminal": "bin/ascent-terminal.mjs",
+    "ascent-gate": "standalone/ascent-gate.mjs"
   },
   "files": [
     "bin/ascent-terminal.mjs",
@@ -28,6 +28,37 @@
     "NPX.md",
     "LOCAL-MCP.md",
     "IMPACT.md",
-    "PROJECT.md"
+    "PROJECT.md",
+    "gate.mjs",
+    "standalone/ascent-gate.mjs",
+    "standalone/ascent-gate.mjs.sha256",
+    "GATE.md",
+    "verify-pack.mjs",
+    "local-mcp/pack-files.mjs",
+    "VERIFY-PACK.md",
+    "skills/ascent-gate",
+    "examples/gate",
+    "README.md"
+  ],
+  "homepage": "https://ascentterminal.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mrpacstar2-oss/ascent-terminal.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mrpacstar2-oss/ascent-terminal/issues"
+  },
+  "license": "SEE LICENSE IN README.md",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "openapi",
+    "ai-agents",
+    "contract-testing",
+    "schema-diff",
+    "tool-calling",
+    "gemini",
+    "claude-code",
+    "codex"
   ]
 }

@@ -1,5 +1,7 @@
 # Run Ascent Terminal from a GitHub release
 
+**Gate preview, separate from v1.4.0:** If you have the reviewed local 1.5.0-rc.2 archive, start with the [offline demo](GATE.md). It compares committed or staged changes, produces a synthetic failure and can export passing tests after repair. The older release commands below do not include Gate.
+
 Use Node.js 20 or newer and npm. The [v1.4.0 archive](https://github.com/mrpacstar2-oss/ascent-terminal/releases/download/v1.4.0/ascent-terminal-1.4.0.tgz) is a dependency-free npm package hosted on GitHub Releases. Specify the complete URL. This guide does not rely on a public npm registry entry.
 
 Review [the source](https://github.com/mrpacstar2-oss/ascent-terminal/tree/v1.4.0) before running a command. npm downloads and caches the archive. The `--ignore-scripts` flag skips installation scripts. The requested executable still runs, and `--yes` accepts npm's download prompt.

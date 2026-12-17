@@ -39,7 +39,7 @@ export function analyseProject(input){
   }
   // A new document has no baseline. Validate its shape, without claiming any comparisons.
   // A missing file is always a block, including when its old definitions need manual review.
-  const {report:r,candidates:open,example}=analyseImpact({
+  const {report:r,candidates:open,example,localOnly}=analyseImpact({
     before:old?f.before:f.after,after:next?f.after:f.before,calls
   })
   if(!old||!next){
@@ -58,7 +58,8 @@ export function analyseProject(input){
   files.push({path:f.path,kind:'compared',status,source,summary:stats,issues,removed,added,review})
   for(const k of flags)summary[k]+=stats[k]
   if(example)examples.push({path:f.path,example})
-  if(!stats.review&&!stats.removed)for(const pair of open){
+  // Private MCP snapshots remain local even with an explicit project allowlist.
+  if(!localOnly&&!stats.review&&!stats.removed)for(const pair of open){
    const name=pair.before.name
    const fields=issues.filter(i=>!i.covered&&i.tool===name).length
    candidates.push({path:f.path,name,fields,pair})
