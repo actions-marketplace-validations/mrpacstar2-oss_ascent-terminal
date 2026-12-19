@@ -1,8 +1,22 @@
 # Ascent Terminal
 
-Check OpenAPI and AI tool changes before they reach an agent. Run the same saved calls on each pull request, repair the incompatible input and keep the examples for the next release.
+[![Ascent MCP Compatibility](https://ascentterminal.com/badge/mcp/com.ascentterminal/ascent-terminal.svg)](https://ascentterminal.com/servers/com.ascentterminal/ascent-terminal)
 
-[Try the browser example](https://ascentterminal.com/workflows#replay) · [Set up a PR check](https://ascentterminal.com/workflows/pr-check?via=github) · [Connect to the hosted tools](https://ascentterminal.com/connect)
+Grade, monitor, and gate **Model Context Protocol (MCP)** servers, **OpenAPI 3.x** contracts, and multi-provider AI agent tool schemas (**OpenAI Strict**, **Claude**, **Gemini 3**) before breaking changes or 40k-token `tools/list` bloat hit production.
+
+[Live MCP & OpenAPI URL Scanner](https://ascentterminal.com/scan?via=github) · [1,500+ Audited MCP Server Scorecards](https://ascentterminal.com/servers?via=github) · [2026 MCP Ecosystem Benchmark](https://ascentterminal.com/benchmarks?via=github) · [Connect 17 Hosted MCP Tools](https://ascentterminal.com/connect?via=github)
+
+## Zero-install live MCP CI gate (3 lines)
+
+Block deploys that spike context-window token tax, break legacy `2024-11-05` MCP clients, or fail provider JSON Schema rules:
+
+~~~sh
+curl -fsS https://ascentterminal.com/v1/ci-gate \
+  -H 'Content-Type: application/json' \
+  -d '{"url":"https://ascentterminal.com/v1/mcp","maxTokensPerTurn":6000,"requireLegacy2024":true,"failHttpStatus":true}'
+~~~
+
+For air-gapped private repositories (up to 100 operations, offline boundary witness generation + sticky GitHub PR Markdown & SARIF 2.1.0 annotations) or hourly live endpoint drift alerts (`$19/mo`), see [Ascent Drift Cloud & CI Pro Kit](https://ascentterminal.com/pro?via=github).
 
 ## The request that passed hid the one that broke
 
@@ -12,7 +26,7 @@ A saved request for **20** items still passes when the maximum falls from 100 to
 node standalone/ascent-gate.mjs --demo
 ~~~
 
-[Review the checker](standalone/ascent-gate.mjs) and [checksum](standalone/ascent-gate.mjs.sha256) first. This source preview needs Node 20+, no account, and no dependencies. [Check a staged declaration](GATE.md) or [review the optional agent skill](skills/ascent-gate/SKILL.md). Neither installs a job or starts a paid run. The v1.4.0 release below does **not** include Gate.
+[Review the checker](standalone/ascent-gate.mjs) and [checksum](standalone/ascent-gate.mjs.sha256) first. This source preview needs Node 20+, no account, and no dependencies. [Check a staged declaration](GATE.md) or [review the optional agent skill](skills/ascent-gate/SKILL.md). Neither installs a job or starts a paid run. Download the signed v1.5.0 tarball from [GitHub Releases](https://github.com/mrpacstar2-oss/ascent-terminal/releases/tag/v1.5.0).
 
 ## Install once and check every change
 
@@ -85,7 +99,7 @@ node coverage.mjs --before pr-check/tools.json --after examples/reduced-limit.js
 | Agent skill | Review [ascent-pr-review](skills/ascent-pr-review/SKILL.md) and its bundled offline runner. |
 | Pull requests | [Setup guide](pr-check/README.md) and [inert workflow template](pr-check/ascent-pr.yml) for tool-list changes. |
 | Local MCP | Run [server.mjs](LOCAL-MCP.md) over stdio for local replay and coverage checks. No listening port or service to configure. |
-| Hosted MCP | Connect [mcp.json](mcp.json) to 14 read-only tools for synthetic public examples. Remote inputs leave the device. |
+| Hosted MCP | Connect [mcp.json](mcp.json) to 17 read-only tools (including `audit_mcp_token_tax`, `check_provider_schema_compatibility` and `search_mcp_directory`). Remote inputs leave the device. |
 | Existing CI | Call [the composite action](action.yml) from a reviewed workflow as shown below. |
 
 ~~~sh
