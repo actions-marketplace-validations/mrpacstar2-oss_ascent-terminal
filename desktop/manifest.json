@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "ascent-terminal",
   "display_name": "Ascent Project Review (Local)",
-  "version": "1.4.0",
+  "version": "1.5.1",
   "description": "Catch API and AI tool changes that break saved calls. Check up to 25 definitions locally and verify migration tests offline.",
   "long_description": "Compare flat request schemas in OpenAPI, MCP, OpenAI, Anthropic and Gemini declarations. Supply synthetic examples inline. The tools report regressions, flag gaps and verify saved migration results. An optional draft includes only explicitly selected public changes. No account, credentials, API requests or automatic purchases. Your desktop client may share content with its model provider.",
   "author": {

@@ -2,15 +2,51 @@
 
 [![Ascent MCP Compatibility](https://ascentterminal.com/badge/mcp/com.ascentterminal/ascent-terminal.svg)](https://ascentterminal.com/servers/com.ascentterminal/ascent-terminal)
 [![Ascent Terminal MCP connector](https://glama.ai/mcp/connectors/com.ascentterminal/ascent-terminal/badges/score.svg)](https://glama.ai/mcp/connectors/com.ascentterminal/ascent-terminal)
-[![GitHub Marketplace Action](https://img.shields.io/badge/GitHub%20Marketplace-Ascent%20Action%20v1.5.0-1f6feb?logo=githubactions&logoColor=white)](https://github.com/marketplace/actions/ascent-terminal-saved-calls)
+[![GitHub Marketplace Action](https://img.shields.io/badge/GitHub%20Marketplace-Ascent%20Action-1f6feb?logo=githubactions&logoColor=white)](https://github.com/marketplace/actions/ascent-terminal-saved-calls)
 
-Grade, monitor, and gate **Model Context Protocol (MCP)** servers, **OpenAPI 3.x** contracts, and multi-provider AI agent tool schemas (**OpenAI Strict**, **Claude**, **Gemini 3**) before breaking changes or 40k-token `tools/list` bloat hit production.
+Catch breaking changes to MCP tools, OpenAPI requests and agent tool schemas before merging a pull request. Replay saved calls and try a generated example on your machine. The free checker needs Node.js 20+ and has no runtime dependencies.
 
-[Live MCP & OpenAPI URL Scanner](https://ascentterminal.com/scan?via=github) · [4,400+ Audited MCP Server Scorecards](https://ascentterminal.com/servers?via=github) · [2026 MCP Ecosystem Benchmark](https://ascentterminal.com/benchmarks?via=github) · [Connect 17 Hosted MCP Tools](https://ascentterminal.com/connect?via=github)
+## Try a missed regression
 
-## Zero-install live MCP CI gate (3 lines)
+Your saved search asks for **20** items. A change cuts the maximum from 100 to 40. The saved request still passes. Ascent Gate finds that **41** now fails, checks that **40** works, then replays the failing example after a repair.
 
-Block deploys that spike context-window token tax, break legacy `2024-11-05` MCP clients, or fail provider JSON Schema rules:
+From the source checkout or extracted package, run the offline demo.
+
+~~~sh
+node bin/ascent-terminal.mjs gate --demo
+~~~
+
+When version 1.5.1 is available on npm, the equivalent pinned command is
+
+~~~sh
+npx ascent-terminal@1.5.1 gate --demo
+~~~
+
+Look for `risk`, then `block` after keeping the test and `clear` after restoring the limit. The demo uses synthetic data and exits 0 when the checks succeed. Downloading through npm may use the network. Gate runs locally without an account, API call, telemetry or payment.
+
+[Install or verify the archive](NPX.md) · [Review the checker](standalone/ascent-gate.mjs) · [SHA-256](standalone/ascent-gate.mjs.sha256) · [Release notes](CHANGELOG.md)
+
+## Check your own change
+
+From the root of a trusted Git repository, stage a change to a JSON declaration and substitute its relative path below. Use the installed CLI or the standalone script in the [Gate guide](GATE.md).
+
+~~~sh
+ascent-terminal gate --staged api/tools.json
+~~~
+
+This compares the staged version with HEAD. Add `--out ../ascent-review-01` to save any generated example and passing control in a fresh private folder. Replay the example with `--proof ../ascent-review-01/proof.json` if the file exists. Keep sensitive reports local.
+
+The free CLI can also [check an API change](IMPACT.md), [compare up to 25 files](PROJECT.md), [verify an exported result](VERIFY-PACK.md) or export a CI workflow template with `gate --kit`. Run `ascent-terminal --help` for commands. Without arguments it starts the [local MCP server](LOCAL-MCP.md) and waits for input.
+
+**For larger batches:** the separate [Ascent CI Pro Kit](https://ascentterminal.com/pro?via=github) costs $29 once for a team. It adds offline batch generation for supported tools, a local schema anonymizer, GitHub job summaries and SARIF reports. The free gate and replay checks work in private repositories under the [licence](LICENSE).
+
+## Hosted tools for public inputs
+
+The local MCP server offers **six** tools over stdio. The separate [hosted MCP endpoint](https://ascentterminal.com/connect?via=github) offers **17** tools. Remote inputs leave your device. Use the direct offline CLI for private schemas.
+
+[Live MCP & OpenAPI URL scanner](https://ascentterminal.com/scan?via=github) · [4,400+ server scorecards](https://ascentterminal.com/servers?via=github) · [2026 MCP benchmark](https://ascentterminal.com/benchmarks?via=github)
+
+For an optional hosted check, supply a public URL you have permission to test. This example checks the Ascent endpoint and requests a failing HTTP status if its token budget or legacy MCP check fails.
 
 ~~~sh
 curl -fsS https://ascentterminal.com/v1/ci-gate \
@@ -18,23 +54,13 @@ curl -fsS https://ascentterminal.com/v1/ci-gate \
   -d '{"url":"https://ascentterminal.com/v1/mcp","maxTokensPerTurn":6000,"requireLegacy2024":true,"failHttpStatus":true}'
 ~~~
 
-For air-gapped private repositories (up to 100 operations, offline boundary witness generation + sticky GitHub PR Markdown & SARIF 2.1.0 annotations) or hourly live endpoint drift alerts (`$19/mo`), see [Ascent Drift Cloud & CI Pro Kit](https://ascentterminal.com/pro?via=github).
+## Repository examples and integrations
 
-## The request that passed hid the one that broke
-
-A saved request for **20** items still passes when the maximum falls from 100 to 40. Check **41**, keep the test, and catch it on the next change.
-
-~~~sh
-node standalone/ascent-gate.mjs --demo
-~~~
-
-[Review the checker](standalone/ascent-gate.mjs) and [checksum](standalone/ascent-gate.mjs.sha256) first. This source preview needs Node 20+, no account, and no dependencies. [Check a staged declaration](GATE.md) or [review the optional agent skill](skills/ascent-gate/SKILL.md). Neither installs a job or starts a paid run. Download the signed v1.5.0 tarball from [GitHub Releases](https://github.com/mrpacstar2-oss/ascent-terminal/releases/tag/v1.5.0).
-
-## Install once and check every change
+The commands below use the full [source checkout](https://github.com/mrpacstar2-oss/ascent-terminal) with its workflows and test files. For CLI-only setup, see [npm and npx](NPX.md).
 
 [Choose your agent or editor](https://ascentterminal.com/workflows/install?via=github) · [See both skills on AgentSkill](https://agentskill.sh/@mrpacstar2-oss) · [Local MCP registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/com.ascentterminal%2Fproject-review/versions/latest)
 
-[Download the unsigned desktop bundle](https://github.com/mrpacstar2-oss/ascent-terminal/releases/download/v1.4.0/ascent-terminal.mcpb) · [Verify and install](DESKTOP.md) · [Run with npm or npx](NPX.md) · [Connect an editor](EDITOR-SETUP.md)
+[Download the unsigned 1.4.0 desktop bundle](https://github.com/mrpacstar2-oss/ascent-terminal/releases/download/v1.4.0/ascent-terminal.mcpb) · [Verify and install](DESKTOP.md) · [Run with npm or npx](NPX.md) · [Connect an editor](EDITOR-SETUP.md)
 
 Ask your agent to run `review_project_changes` on each change using public declarations and synthetic calls. Save a failing example as a regression test. Use the [pull request check](pr-check/ascent-project.yml) to catch the same problem next time.
 
@@ -62,7 +88,7 @@ The example reports one failed booking request and two tools needing tests. Summ
 
 ## Check a release across providers
 
-[Try 19 examples or compare your files](https://ascentterminal.com/workflows/impact) · [Install both agent skills](PLUGIN.md) · [Review the GitHub workflow](pr-check/ascent-impact.yml)
+[Try 19 examples or compare your files](https://ascentterminal.com/workflows/impact) · [Install the agent skills](PLUGIN.md) · [Review the GitHub workflow](pr-check/ascent-impact.yml)
 
 Compare OpenAPI 3.0 or 3.1 JSON, MCP, OpenAI, Anthropic and Gemini request declarations. Save a concrete failing request and a passing control. Each check runs locally without making an API call.
 
@@ -142,7 +168,7 @@ node convert-pack.mjs examples/migration-input.json examples/migration-sample.js
 
 Keep the original definitions as the baseline for those calls. Review the examples and merge only relevant ones into your own tests. See the [local converter](https://ascentterminal.com/workflows/pr-check?via=github#import) for a browser alternative.
 
-## Scope and permissions
+## Licence and permitted use
 
 This repository contains the local replay server source, agent skill, workflow integration and examples. The hosted service provides the broader online catalogue. Run the local protocol tests with the command below.
 
@@ -150,4 +176,4 @@ This repository contains the local replay server source, agent skill, workflow i
 node --test local-mcp/stdio.test.mjs
 ~~~
 
-Use the Ascent-authored resources for development, evaluation and internal testing, including commercial projects, under the [existing usage terms](https://ascentterminal.com/usage). Keep private inputs and reports out of public repositories. [Privacy](https://ascentterminal.com/privacy) · [Service terms](https://ascentterminal.com/terms)
+See [LICENSE](LICENSE) and the [usage terms](https://ascentterminal.com/usage). You may copy, adapt and run the Ascent-authored resources for internal development, evaluation and testing, including commercial projects and private CI. Resale and redistribution are excluded. Keep private inputs and reports out of public repositories. [Privacy](https://ascentterminal.com/privacy) · [Service terms](https://ascentterminal.com/terms)

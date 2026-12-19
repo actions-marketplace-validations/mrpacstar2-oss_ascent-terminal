@@ -1,17 +1,17 @@
 # Review request changes in Gemini CLI or VS Code
 
-Install once in your preferred client. The [release check](skills/ascent-release-impact/SKILL.md) compares request rules. The [replay check](skills/ascent-pr-review/SKILL.md) tests saved calls against MCP tool definitions. Both use Node.js 20 or newer. Review the scripts first.
+Install once in your preferred client. The [release check](skills/ascent-release-impact/SKILL.md) compares request rules. The [replay check](skills/ascent-pr-review/SKILL.md) tests saved calls against MCP tool definitions. The [gate](skills/ascent-gate/SKILL.md) compares a staged change against its Git baseline. All three use Node.js 20 or newer. Review the scripts first.
 
 ## Gemini CLI
 
-The [extension manifest](gemini-extension.json) bundles the two skills without starting a server. Review the permissions shown by Gemini before confirming installation.
+The [extension manifest](gemini-extension.json) bundles all three skills without starting a server. Review the permissions shown by Gemini before confirming installation.
 
 ~~~sh
-gemini extensions install https://github.com/mrpacstar2-oss/ascent-terminal --ref v1.4.0
+gemini extensions install https://github.com/mrpacstar2-oss/ascent-terminal --ref v1.5.1
 gemini skills list --all
 ~~~
 
-Look for `ascent-release-impact` and `ascent-pr-review`. The [Gemini CLI reference](https://geminicli.com/docs/extensions/reference/) covers updates and removal.
+Look for `ascent-gate`, `ascent-release-impact` and `ascent-pr-review`. The [Gemini CLI reference](https://geminicli.com/docs/extensions/reference/) covers updates and removal.
 
 ## VS Code with Copilot Agent Host
 

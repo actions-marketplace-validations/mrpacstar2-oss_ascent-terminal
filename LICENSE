@@ -1,0 +1,20 @@
+Ascent Terminal free developer tools licence
+
+Copyright 2026 Michael Price Robinson, trading as Ascent Terminal.
+
+You may copy, adapt and run the Ascent-authored code, instructions and
+synthetic examples in this distribution within your organisation for
+development, evaluation and internal testing, including commercial
+software projects, private repositories and internal CI workflows.
+
+You may share test results. Remove credentials, private field names and
+source data before sharing reports.
+
+This permission excludes resale and redistribution of the tools,
+instructions and fixture collection. Existing rights under third-party
+licences remain unchanged. All other rights are reserved.
+
+The paid Ascent CI Pro Kit and hosted services have separate terms.
+
+Usage details: https://ascentterminal.com/usage
+Contact: support@ascentterminal.com

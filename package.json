@@ -1,7 +1,7 @@
 {
   "name": "ascent-terminal",
-  "version": "1.5.0",
-  "description": "Catch API and AI tool changes before merge, replay a synthetic boundary test, or serve local MCP over stdio.",
+  "version": "1.5.1",
+  "description": "Check MCP and OpenAPI changes offline, replay saved calls and generate a failing boundary example for CI.",
   "type": "module",
   "engines": {
     "node": ">=20"
@@ -38,7 +38,13 @@
     "VERIFY-PACK.md",
     "skills/ascent-gate",
     "examples/gate",
-    "README.md"
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "examples/impact",
+    "examples/project",
+    "examples/migration-input.json",
+    "examples/migration-sample.json"
   ],
   "homepage": "https://ascentterminal.com",
   "repository": {
@@ -48,7 +54,7 @@
   "bugs": {
     "url": "https://github.com/mrpacstar2-oss/ascent-terminal/issues"
   },
-  "license": "SEE LICENSE IN README.md",
+  "license": "SEE LICENSE IN LICENSE",
   "keywords": [
     "mcp",
     "model-context-protocol",

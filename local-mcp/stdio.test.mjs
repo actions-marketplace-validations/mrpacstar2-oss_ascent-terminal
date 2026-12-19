@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { replaySavedCalls } from './replay-calls.mjs'
 import { analyseImpact } from './impact.mjs'
@@ -52,7 +53,8 @@ test('negotiates a version, ignores notifications and advertises six local tools
   assert.deepEqual(replies.map(x => x.id), [0, 'early', 'alive', 1, 2, 3])
   assert.equal(replies[0].result.protocolVersion, '2025-11-25')
   assert.deepEqual(replies[0].result.capabilities, { tools: {} })
-  assert.equal(replies[0].result.serverInfo.version, '1.4.0')
+  const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
+  assert.equal(replies[0].result.serverInfo.version, pkg.version)
   assert.equal(replies[1].error.code, -32002)
   assert.deepEqual(replies[2].result, {})
   const { tools } = replies[3].result

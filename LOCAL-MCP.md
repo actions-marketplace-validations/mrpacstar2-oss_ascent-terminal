@@ -31,7 +31,7 @@ There is no listening port, background job or installation step.
 
 ## Review changes across a project
 
-Use `review_project_changes` in local server 1.4.0 to check up to 25 declaration
+Use `review_project_changes` on the local server to check up to 25 declaration
 files together. Pass the documents inline. The server uses each `path` as a
 label and never opens it. Use public declarations and synthetic calls since
 the MCP client can share the input with a model provider.

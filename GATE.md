@@ -14,13 +14,13 @@ node standalone/ascent-gate.mjs --demo
 
 You should see **20** still passing, **41** rejected, **40** passing, then **risk → block → clear** as the new test is kept and the maximum restored. The demonstration uses synthetic local data and returns 0 if its assertions hold. Add `--out demo-review` to inspect its inputs and proof in a new folder.
 
-Use `node /trusted/path/ascent-gate.mjs` wherever the examples below say `ascent-terminal gate`. With the private CLI package, invoke the equivalent command from the repository root using npm's offline mode:
+Use `node /trusted/path/ascent-gate.mjs` wherever the examples below say `ascent-terminal gate`. With a verified 1.5.1 package archive in the current directory, you can also run the demo through npm offline.
 
 ~~~sh
-npm exec --offline --yes --ignore-scripts --package=./ascent-terminal-1.5.0-rc.2.tgz -- ascent-terminal gate --demo
+npm exec --offline --yes --ignore-scripts --package=./ascent-terminal-1.5.1.tgz -- ascent-terminal gate --demo
 ~~~
 
-This is not a public npm listing. Use the reviewed local archive, not a similarly named package from a registry.
+See [installation options](NPX.md) for the registry and local CLI.
 
 ## Keep a browser example, without Git
 
@@ -128,4 +128,4 @@ Use complete lists from the same access context. Supported MCP inputs include le
 - Only the named file and optional base test file are compared. A moved file is a removal at its old path. Use [project review](PROJECT.md) for a wider snapshot.
 - Root-relative literal paths, forward slashes, ASCII alphanumeric names with dots, underscores and hyphens, lowercase `.json`, up to 8 components and 200 characters. Regular Git blobs up to 2 MiB per declaration, 128 KiB per calls array and 50 unique synthetic examples total. Duplicate JSON keys, invalid UTF-8, unsupported paths, unreadable blobs and unresolved file stages do not produce a pass.
 - Run only from a trusted repository with a trusted installation of Git and Node. Keep `--out`, `--proof`, `--allow` and existing files in trusted locations. A third-party assistant can send context to its model provider. Use the CLI directly for private work.
-- No background execution. To reproduce the bundled checker from source, run `node build-gate.mjs`, then `node build-gate.mjs --check`.
+- No background execution. Compare the SHA-256 of the standalone checker with `standalone/ascent-gate.mjs.sha256` from the trusted release.

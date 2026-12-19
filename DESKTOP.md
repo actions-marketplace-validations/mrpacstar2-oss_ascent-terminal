@@ -1,6 +1,8 @@
 # Check an API release on your desktop
 
-[Download Ascent Terminal 1.4.0](https://github.com/mrpacstar2-oss/ascent-terminal/releases/download/v1.4.0/ascent-terminal.mcpb)
+The desktop bundle is separate from the [npm CLI](NPX.md). Use the matching source tag to reproduce any published bundle.
+
+[Download the unsigned 1.4.0 desktop bundle](https://github.com/mrpacstar2-oss/ascent-terminal/releases/download/v1.4.0/ascent-terminal.mcpb)
  · [SHA-256](https://github.com/mrpacstar2-oss/ascent-terminal/releases/download/v1.4.0/ascent-terminal.mcpb.sha256)
  · [Review the source](https://github.com/mrpacstar2-oss/ascent-terminal/tree/v1.4.0)
 
