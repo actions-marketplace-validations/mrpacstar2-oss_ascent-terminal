@@ -1,10 +1,12 @@
 # Ascent Terminal
 
 [![Ascent MCP Compatibility](https://ascentterminal.com/badge/mcp/com.ascentterminal/ascent-terminal.svg)](https://ascentterminal.com/servers/com.ascentterminal/ascent-terminal)
+[![Ascent Terminal MCP connector](https://glama.ai/mcp/connectors/com.ascentterminal/ascent-terminal/badges/score.svg)](https://glama.ai/mcp/connectors/com.ascentterminal/ascent-terminal)
+[![GitHub Marketplace Action](https://img.shields.io/badge/GitHub%20Marketplace-Ascent%20Action%20v1.5.0-1f6feb?logo=githubactions&logoColor=white)](https://github.com/marketplace/actions/ascent-terminal-saved-calls)
 
 Grade, monitor, and gate **Model Context Protocol (MCP)** servers, **OpenAPI 3.x** contracts, and multi-provider AI agent tool schemas (**OpenAI Strict**, **Claude**, **Gemini 3**) before breaking changes or 40k-token `tools/list` bloat hit production.
 
-[Live MCP & OpenAPI URL Scanner](https://ascentterminal.com/scan?via=github) · [1,500+ Audited MCP Server Scorecards](https://ascentterminal.com/servers?via=github) · [2026 MCP Ecosystem Benchmark](https://ascentterminal.com/benchmarks?via=github) · [Connect 17 Hosted MCP Tools](https://ascentterminal.com/connect?via=github)
+[Live MCP & OpenAPI URL Scanner](https://ascentterminal.com/scan?via=github) · [4,400+ Audited MCP Server Scorecards](https://ascentterminal.com/servers?via=github) · [2026 MCP Ecosystem Benchmark](https://ascentterminal.com/benchmarks?via=github) · [Connect 17 Hosted MCP Tools](https://ascentterminal.com/connect?via=github)
 
 ## Zero-install live MCP CI gate (3 lines)
 
