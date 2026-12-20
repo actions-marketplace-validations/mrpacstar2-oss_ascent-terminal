@@ -10,33 +10,32 @@ Catch breaking changes to MCP tools, OpenAPI requests and agent tool schemas bef
 
 Your saved search asks for **20** items. A change cuts the maximum from 100 to 40. The saved request still passes. Ascent Gate finds that **41** now fails, checks that **40** works, then replays the failing example after a repair.
 
-From the source checkout or extracted package, run the offline demo.
+Run the [npm demo](https://www.npmjs.com/package/ascent-terminal/v/1.5.2) from any directory. No repository or global installation is needed.
 
 ~~~sh
-node bin/ascent-terminal.mjs gate --demo
+npx ascent-terminal@1.5.2 gate --demo
 ~~~
 
-To run the same demo without cloning the repository, use [ascent-terminal 1.5.1 on npm](https://www.npmjs.com/package/ascent-terminal/v/1.5.1).
+Look for `risk`, then `block` after keeping the test and `clear` after restoring the limit. The demo uses synthetic data and exits 0 when the checks succeed. The terminal explains the results. Add `--explain` to keep the explanation on stderr when piping JSON to another command.
 
-~~~sh
-npx ascent-terminal@1.5.1 gate --demo
-~~~
-
-Look for `risk`, then `block` after keeping the test and `clear` after restoring the limit. The demo uses synthetic data and exits 0 when the checks succeed. Downloading through npm may use the network. Gate runs locally without an account, API call, telemetry or payment.
+npm may download the package. From an extracted package or source checkout, run `node bin/ascent-terminal.mjs gate --demo` offline. Gate runs locally without an account, API call, telemetry or payment.
 
 [Install or verify the archive](NPX.md) · [Review the checker](standalone/ascent-gate.mjs) · [SHA-256](standalone/ascent-gate.mjs.sha256) · [Release notes](CHANGELOG.md)
 
 ## Check your own change
 
-From the root of a trusted Git repository, stage a change to a JSON declaration and substitute its relative path below. Use the installed CLI or the standalone script in the [Gate guide](GATE.md).
+In a trusted Git repository, stage an intended change to an existing JSON declaration. From the repository root, check the staged paths and replace `api/tools.json` with yours.
 
 ~~~sh
-ascent-terminal gate --staged api/tools.json
+git diff --cached --name-only
+npx ascent-terminal@1.5.2 gate --staged api/tools.json
 ~~~
 
-This compares the staged version with HEAD. Add `--out ../ascent-review-01` to save any generated example and passing control in a fresh private folder. Replay the example with `--proof ../ascent-review-01/proof.json` if the file exists. Keep sensitive reports local.
+This compares the staged version with HEAD. **If `stagedChange` is false**, the selected file matched HEAD and unstaged edits were ignored. Check that you staged the intended change. A new file without a baseline needs manual review.
 
-The free CLI can also [check an API change](IMPACT.md), [compare up to 25 files](PROJECT.md), [verify an exported result](VERIFY-PACK.md) or export a CI workflow template with `gate --kit`. Run `ascent-terminal --help` for commands. Without arguments it starts the [local MCP server](LOCAL-MCP.md) and waits for input.
+Add `--out ../ascent-review-01` to save any generated example and passing control in a fresh private folder. Replay the example with `--proof ../ascent-review-01/proof.json` if the file exists. Keep sensitive reports local. See the [Gate guide](GATE.md) for exit codes and supported inputs.
+
+The free CLI can also [check an API change](IMPACT.md), [compare up to 25 files](PROJECT.md), [verify an exported result](VERIFY-PACK.md) or export a CI workflow template with `gate --kit`. Run `npx ascent-terminal@1.5.2 --help` for commands. Without arguments it starts the [local MCP server](LOCAL-MCP.md) and waits for input.
 
 **For larger batches:** the separate [Ascent CI Pro Kit](https://ascentterminal.com/pro?via=github) costs $29 once for a team. It adds offline batch generation for supported tools, a local schema anonymizer, GitHub job summaries and SARIF reports. The free gate and replay checks work in private repositories under the [licence](LICENSE).
 

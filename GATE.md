@@ -14,13 +14,13 @@ node standalone/ascent-gate.mjs --demo
 
 You should see **20** still passing, **41** rejected, **40** passing, then **risk → block → clear** as the new test is kept and the maximum restored. The demonstration uses synthetic local data and returns 0 if its assertions hold. Add `--out demo-review` to inspect its inputs and proof in a new folder.
 
-Use `node /trusted/path/ascent-gate.mjs` wherever the examples below say `ascent-terminal gate`. With a verified 1.5.1 package archive in the current directory, you can also run the demo through npm offline.
+Use `node /trusted/path/ascent-gate.mjs` wherever the examples below say `ascent-terminal gate`. With a verified 1.5.2 package archive in the current directory, you can also run the demo through npm offline.
 
 ~~~sh
-npm exec --offline --yes --ignore-scripts --package=./ascent-terminal-1.5.1.tgz -- ascent-terminal gate --demo
+npm exec --offline --yes --ignore-scripts --package=./ascent-terminal-1.5.2.tgz -- ascent-terminal gate --demo
 ~~~
 
-See [installation options](NPX.md) for the registry and local CLI.
+See [installation options](NPX.md) for the registry and local CLI. If you used npx, replace `ascent-terminal gate` in the examples below with `npx ascent-terminal@1.5.2 gate`. The interactive demo prints a short explanation to stderr. Add `--explain` to the demo to see it even in a pipe. Stdout remains one JSON record.
 
 ## Keep a browser example, without Git
 
@@ -62,6 +62,8 @@ ascent-terminal gate --staged api/tools.json --calls tests/tools.json --proof ..
 This *explicitly copies every supplied synthetic test and its values* into a new private file, `cases-for-review.json`, only when the whole comparison is clear and all supplied calls pass. Check `retained` in the summary. Inspect and redact as needed; never include real traffic. Nothing is staged or installed. Make adoption a separate reviewed baseline change. The proposed version cannot quietly replace the baseline examples for the same comparison. `--proof` can also read a reviewed array from a locally verified result.
 
 ## Read a gate verdict
+
+In `--staged` mode, `stagedChange` indicates whether the chosen declaration's Git contents differ from HEAD. When false, the comparison still runs, including any saved calls or proof. Review `git diff --cached --name-only` and check that you staged the intended file. Any unstaged edits are ignored.
 
 | Exit | Status | What it means |
 | --- | --- | --- |
@@ -126,6 +128,6 @@ Use complete lists from the same access context. Supported MCP inputs include le
 
 - Supported flat request declarations in OpenAPI 3.0/3.1 JSON, MCP, OpenAI, Anthropic or Gemini. Support varies by rule, format and operation identity. This is not a live runtime check, a performance test or a guarantee of compatibility.
 - Only the named file and optional base test file are compared. A moved file is a removal at its old path. Use [project review](PROJECT.md) for a wider snapshot.
-- Root-relative literal paths, forward slashes, ASCII alphanumeric names with dots, underscores and hyphens, lowercase `.json`, up to 8 components and 200 characters. Regular Git blobs up to 2 MiB per declaration, 128 KiB per calls array and 50 unique synthetic examples total. Duplicate JSON keys, invalid UTF-8, unsupported paths, unreadable blobs and unresolved file stages do not produce a pass.
+- Root-relative literal Git paths with forward slashes or Windows separators and one optional leading `./`. Use ASCII alphanumeric names with dots, underscores and hyphens, lowercase `.json`, up to 8 components and 200 characters. Absolute paths and parent traversal are rejected. Regular Git blobs up to 2 MiB per declaration, 128 KiB per calls array and 50 unique synthetic examples total. Duplicate JSON keys, invalid UTF-8, unsupported paths, unreadable blobs and unresolved file stages do not produce a pass.
 - Run only from a trusted repository with a trusted installation of Git and Node. Keep `--out`, `--proof`, `--allow` and existing files in trusted locations. A third-party assistant can send context to its model provider. Use the CLI directly for private work.
 - No background execution. Compare the SHA-256 of the standalone checker with `standalone/ascent-gate.mjs.sha256` from the trusted release.

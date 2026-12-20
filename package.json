@@ -1,6 +1,6 @@
 {
   "name": "ascent-terminal",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "description": "Check MCP and OpenAPI changes offline, replay saved calls and generate a failing boundary example for CI.",
   "type": "module",
   "engines": {

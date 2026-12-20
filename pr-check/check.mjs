@@ -9,7 +9,7 @@ import { spawnSync } from 'node:child_process'
 
 const home = dirname(fileURLToPath(import.meta.url))
 const runner = join(home, 'ascent.mjs')
-const expected = '4ce66d7b916459f8c81ba2fe4bfb22f906946b2584c7becf992c4bf24a9f5166'
+const expected = '8a4265bad758485a6adde2002c5f33bbe8e78687a8959da8f890f0a85470a2d1'
 const maxBytes = 256 * 1024
 const usage = [
   'Ascent PR check · Node.js 20+',

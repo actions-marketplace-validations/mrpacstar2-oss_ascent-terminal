@@ -17,7 +17,7 @@ Use [project review](PROJECT.md) to compare folders of API or agent definitions.
 Review the [plugin manifest](.claude-plugin/plugin.json), [catalogue](.claude-plugin/marketplace.json) and skill scripts first. This is Ascent Terminal's own GitHub marketplace. From the project you want to review, run the following command in a terminal.
 
 ~~~sh
-claude plugin install ascent --marketplace "mrpacstar2-oss/ascent-terminal#v1.5.1" --scope local
+claude plugin install ascent --marketplace "mrpacstar2-oss/ascent-terminal#v1.5.2" --scope local
 claude plugin details ascent@ascent-terminal
 ~~~
 
@@ -26,13 +26,13 @@ The marketplace is registered in your user settings. Local scope enables the plu
 If your CLI lacks the one-command option, register the same marketplace and install the plugin separately.
 
 ~~~sh
-claude plugin marketplace add "mrpacstar2-oss/ascent-terminal#v1.5.1"
+claude plugin marketplace add "mrpacstar2-oss/ascent-terminal#v1.5.2"
 claude plugin install ascent@ascent-terminal --scope local
 ~~~
 
 ## Codex and other skill clients
 
-Use the [Skills CLI](https://github.com/vercel-labs/skills) to inspect the repository and choose skills. This alternative tracks the repository's current version. For a fixed revision, copy each complete skill folder from the [reviewed release](https://github.com/mrpacstar2-oss/ascent-terminal/releases/tag/v1.5.1) into the project's skill directory instead. Keep the bundled scripts beside each skill.
+Use the [Skills CLI](https://github.com/vercel-labs/skills) to inspect the repository and choose skills. This alternative tracks the repository's current version. For a fixed revision, copy each complete skill folder from the [reviewed release](https://github.com/mrpacstar2-oss/ascent-terminal/releases/tag/v1.5.2) into the project's skill directory instead. Keep the bundled scripts beside each skill.
 
 ~~~sh
 npx skills add mrpacstar2-oss/ascent-terminal --list

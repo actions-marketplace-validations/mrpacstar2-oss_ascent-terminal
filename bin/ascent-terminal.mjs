@@ -5,7 +5,7 @@ const help = [
   'ascent-terminal [serve]                    Local MCP server over stdio (default)',
   'ascent-terminal impact BEFORE.json AFTER.json [--calls CALLS.json] [--summary]',
   'ascent-terminal project --before DIR --after DIR [--calls DIR] [--summary]',
-  'ascent-terminal gate --demo                                  No Git or account',
+  'ascent-terminal gate --demo [--explain]                      No Git or account',
   'ascent-terminal gate --replay REPLAY.json [--candidate REPAIRED.json]',
   'ascent-terminal gate --staged api/tools.json [--calls tests/synthetic.json]',
   'ascent-terminal gate --help                                  One-file proof and opt-in CI kit',

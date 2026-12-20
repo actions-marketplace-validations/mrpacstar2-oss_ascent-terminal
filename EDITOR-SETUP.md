@@ -7,7 +7,7 @@ Install once in your preferred client. The [release check](skills/ascent-release
 The [extension manifest](gemini-extension.json) bundles all three skills without starting a server. Review the permissions shown by Gemini before confirming installation.
 
 ~~~sh
-gemini extensions install https://github.com/mrpacstar2-oss/ascent-terminal --ref v1.5.1
+gemini extensions install https://github.com/mrpacstar2-oss/ascent-terminal --ref v1.5.2
 gemini skills list --all
 ~~~
 

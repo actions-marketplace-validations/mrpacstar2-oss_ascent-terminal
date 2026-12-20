@@ -181,6 +181,10 @@ const known=new Set([...cosmetic,...bounds,'$defs','definitions','$schema','type
 const changeHelp='Compare the declarations manually before relying on this operation.'
 const narrower='Retain the old accepted values or migrate existing callers first.'
 const wider='Keep the original response guarantee or update consumers first.'
+// A named property added to an open object previously accepted every JSON value.
+// Reuse the normal recursive comparison so nested inputs and array items agree.
+const unrestricted=()=>({types:new Set(types),props:new Map(),req:new Set(),extra:true,
+ freeKeys:true,details:{},limits:{},unique:false,items:null,values:null})
 
 function inspectJSON(doc){
  let n=0,len=0
@@ -284,7 +288,10 @@ function normalise(doc,emit){
   if(legacy&&(list(v.type)||v.type==='null'))warn(path,'schema-dialect')
   const t=new Set(ts)
   if(t.has('number'))t.add('integer')
-  const r={types:t,props:new Map(),req:new Set(),extra:true,details:{},limits:{},unique:false,items:null,values:null}
+  const r=unrestricted()
+  r.types=t
+  r.freeKeys=(!own(v,'additionalProperties')||v.additionalProperties===true)&&
+   !names.some(k=>!known.has(k)&&!k.startsWith('x-'))
   if(own(v,'required')){
    ok(list(v.required)&&v.required.every(id)&&new Set(v.required).size===v.required.length,'Expected a distinct list of required names')
    tick(v.required.length)
@@ -311,6 +318,7 @@ function normalise(doc,emit){
   if(own(v,'enum')||own(v,'const')){
    if(own(v,'enum'))ok(list(v.enum)&&v.enum.length>0,'Empty or invalid enum')
    const values=own(v,'const')?[v.const]:v.enum
+   r.constant=own(v,'const')
    tick(values.length)
    if(own(v,'const')&&(own(v,'enum')||legacy))warn(path,'enum-intersection')
    r.values=new Set(values.map(canon))
@@ -541,7 +549,7 @@ function compare(before,after){
     constraint(lacks(source.types,target.types),'type','type','type set')
    if(source.values||target.values){
     const restricted=target.values&&(!source.values||lacks(source.values,target.values))
-    if(restricted||!target.values||lacks(target.values,source.values))constraint(restricted,'enum','enum','choice set')
+    if(restricted||!target.values||lacks(target.values,source.values))constraint(restricted,'enum',target.constant?'const':'enum','choice set')
    }
    if(old.unique!==next.unique)constraint(target.unique,'unique','uniqueItems','item uniqueness rule')
    for(const k of Object.keys({...source.details,...target.details}).sort()){
@@ -585,6 +593,16 @@ function compare(before,after){
       else review('output-field-removed',p,'An optional output field lost its declaration.')
      }else if(!next.extra)block('input-field-removed',p,'An existing field is no longer accepted by the closed input.')
      else review('input-field-removed',p,'An input field lost its declaration. Check whether the service still uses it.')
+    }else if(!out&&old.extra&&(!next.req.has(key)||old.req.has(key))){
+     // Required additions already block above. A schema for additional keys or
+     // patternProperties can also constrain this name, so don't assume it was free.
+     if(!old.freeKeys||!next.props.get(key)){
+      review('input-field-added',p,'Compare the previously applicable rules for this field manually.')
+      continue
+     }
+     const start=changes.length
+     diff(unrestricted(),next.props.get(key),p)
+     if(changes.length===start)info('input-field-added',p,'This additional field accepts any value.')
     }else if(out&&!old.extra)block('output-field-added',p,'A new output field violates the previous closed object.',wider)
     else if(!next.req.has(key)||out)info(prefix+'field-added',p,'An additional field is available.')
    }
