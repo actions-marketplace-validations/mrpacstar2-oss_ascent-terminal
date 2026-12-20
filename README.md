@@ -67,7 +67,7 @@ The commands below use the full [source checkout](https://github.com/mrpacstar2-
 
 [Choose your agent or editor](https://ascentterminal.com/workflows/install?via=github) · [See both skills on AgentSkill](https://agentskill.sh/@mrpacstar2-oss) · [Local MCP registry entry](https://registry.modelcontextprotocol.io/v0.1/servers/com.ascentterminal%2Fproject-review/versions/latest)
 
-[Download the unsigned 1.4.0 desktop bundle](https://github.com/mrpacstar2-oss/ascent-terminal/releases/download/v1.4.0/ascent-terminal.mcpb) · [Verify and install](DESKTOP.md) · [Run with npm or npx](NPX.md) · [Connect an editor](EDITOR-SETUP.md)
+[Download the unsigned 1.6.0 desktop bundle](https://github.com/mrpacstar2-oss/ascent-terminal/releases/download/v1.6.0/ascent-terminal.mcpb) · [Verify and install](DESKTOP.md) · [Run with npm or npx](NPX.md) · [Connect an editor](EDITOR-SETUP.md)
 
 Ask your agent to run `review_project_changes` on each change using public declarations and synthetic calls. Save a failing example as a regression test. Use the [pull request check](pr-check/ascent-project.yml) to catch the same problem next time.
 

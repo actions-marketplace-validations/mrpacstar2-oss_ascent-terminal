@@ -2,9 +2,9 @@
 
 The desktop bundle is separate from the [npm CLI](NPX.md). Use the matching source tag to reproduce any published bundle.
 
-[Download the unsigned 1.4.0 desktop bundle](https://github.com/mrpacstar2-oss/ascent-terminal/releases/download/v1.4.0/ascent-terminal.mcpb)
- · [SHA-256](https://github.com/mrpacstar2-oss/ascent-terminal/releases/download/v1.4.0/ascent-terminal.mcpb.sha256)
- · [Review the source](https://github.com/mrpacstar2-oss/ascent-terminal/tree/v1.4.0)
+[Download the unsigned 1.6.0 desktop bundle](https://github.com/mrpacstar2-oss/ascent-terminal/releases/download/v1.6.0/ascent-terminal.mcpb)
+ · [SHA-256](https://github.com/mrpacstar2-oss/ascent-terminal/releases/download/v1.6.0/ascent-terminal.mcpb.sha256)
+ · [Review the source](https://github.com/mrpacstar2-oss/ascent-terminal/tree/v1.6.0)
 
 The desktop bundle runs seven MCP tools locally. You supply the definitions
 and synthetic calls in the request. The server uses no Ascent account,
