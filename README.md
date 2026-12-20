@@ -16,7 +16,7 @@ From the source checkout or extracted package, run the offline demo.
 node bin/ascent-terminal.mjs gate --demo
 ~~~
 
-When version 1.5.1 is available on npm, the equivalent pinned command is
+To run the same demo without cloning the repository, use [ascent-terminal 1.5.1 on npm](https://www.npmjs.com/package/ascent-terminal/v/1.5.1).
 
 ~~~sh
 npx ascent-terminal@1.5.1 gate --demo

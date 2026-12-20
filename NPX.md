@@ -4,7 +4,7 @@ Use Node.js 20+ with npm. The package has no runtime dependencies. Gate checks d
 
 ## Start with a verified archive
 
-[GitHub Releases](https://github.com/mrpacstar2-oss/ascent-terminal/releases) lists published archives. Check that your source, archive and digest all refer to version 1.5.1. In the directory containing `ascent-terminal-1.5.1.tgz`, compare its SHA-256 with the digest from a trusted release.
+Download the archive and checksum from [GitHub release v1.5.1](https://github.com/mrpacstar2-oss/ascent-terminal/releases/tag/v1.5.1). Check that your source, archive and digest all refer to version 1.5.1. In the directory containing `ascent-terminal-1.5.1.tgz`, compare its SHA-256 with the digest from a trusted release.
 
 On Windows, use `Get-FileHash .\ascent-terminal-1.5.1.tgz -Algorithm SHA256`. On macOS or Linux, use `shasum -a 256 ascent-terminal-1.5.1.tgz` or `sha256sum ascent-terminal-1.5.1.tgz`.
 
@@ -26,7 +26,7 @@ Replace `api/tools.json` with a staged declaration path. Read the [Gate guide](G
 
 ## Use the npm registry
 
-Once the [npm listing](https://www.npmjs.com/package/ascent-terminal) contains version 1.5.1, verify its repository and version before running the pinned CLI. If the version is unavailable, use a verified local archive or checkout.
+Run [ascent-terminal 1.5.1 from npm](https://www.npmjs.com/package/ascent-terminal/v/1.5.1) without cloning the repository. Check the package name and version when npm asks to install it.
 
 ~~~sh
 npx ascent-terminal@1.5.1 gate --demo
