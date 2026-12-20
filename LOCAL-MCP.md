@@ -7,9 +7,13 @@ to find gaps in the saved examples. Use `prepare_project_batch` for a local
 public draft and `verify_migration_result` to check an existing export.
 It runs on Node.js 20 or newer, with no packages to install, account to create or service to start separately.
 
+## Find affected consumers
+
+Call `review_consumer_impact` with `before`, `after`, an array of up to 50 synthetic `calls` and optionally an `owners` map. An entry such as `"export80": {"consumer":"nightly-export","owner":"data"}` must match a call ID. Use aliases. The result includes each contract status, a count of affected consumers and, where an integer maximum can be restored, a guarded patch with its boundary evidence. The tool accepts inline data only and cannot change any files. Verify final repository edits with [the CLI](WORKFLOW.md).
+
 ## Connect a client
 
-Keep `server.mjs` beside the `local-mcp/` directory. In an MCP client that supports
+Keep `server.mjs` beside the `local-mcp/` and `workflow/` directories. In an MCP client that supports
 stdio, choose `node` as the command and the absolute path to `server.mjs` as the
 only argument. For clients that use an `mcpServers` object, replace the sample
 path below with the path to your copy.
@@ -286,7 +290,7 @@ examples only. It does not predict runtime behaviour or validate tool outputs.
   and field paths.
 - Supported MCP revisions are `2025-11-25`, `2025-06-18`, `2025-03-26` and
   `2024-11-05`. The server supports initialization, ping, tool discovery and
-  six read-only tools. Results include JSON text and, from `2025-06-18`, structured content.
+  seven read-only tools. Results include JSON text and, from `2025-06-18`, structured content.
 
 ## Check what the saved calls miss
 

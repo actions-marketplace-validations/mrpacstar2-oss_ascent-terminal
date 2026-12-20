@@ -1,3 +1,4 @@
+import { reviewForAgent } from '../workflow/assessment.mjs'
 import { assessCoverage } from './coverage.mjs'
 import { analyseImpact } from './impact.mjs'
 import { analyseProject, prepareProjectDraft } from './project.mjs'
@@ -5,7 +6,7 @@ import { verifyMigrationPack } from './pack-import.mjs'
 import { tool, replay } from './tool.mjs'
 
 const versions = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']
-const serverInfo = { name: 'ascent-terminal-replay', version: '1.5.2' }
+const serverInfo = { name: 'ascent-terminal-replay', version: '1.6.0' }
 const record = x => x !== null && typeof x === 'object' && !Array.isArray(x)
 const success = (id, result) => ({ jsonrpc: '2.0', id, result })
 export const failure = (id, code, message) => ({ jsonrpc: '2.0', id, error: { code, message } })
@@ -136,7 +137,23 @@ const verifyTool = {
     }
   })
 }
-const tools = [tool, coverageTool, impactTool, projectTool, batchTool, verifyTool]
+const consumerTool = {
+  name:'review_consumer_impact',
+  description:'Map synthetic requests to affected consumers. Returns aliases, statuses and a verified repair suggestion for a single narrowed integer maximum. Inline data only. No files, execution or policy checks.',
+  annotations:{...tool.annotations},
+  inputSchema:closed({
+    ...structuredClone(impactTool.inputSchema.properties),
+    owners: {
+      type:'object', description:'Optional map from saved call IDs to consumer and team aliases. Never include contact details.',
+      maxProperties:50,
+      additionalProperties:closed({
+        consumer:{type:'string',description:'Short consumer alias, up to 64 characters.'},
+        owner:{type:'string',description:'Short team alias, up to 64 characters.'}
+      })
+    }
+  },['before','after','calls'])
+}
+const tools = [tool, coverageTool, impactTool, projectTool, batchTool, verifyTool, consumerTool]
 const label = new RegExp(tool.inputSchema.properties.calls.items.properties.id.pattern)
 
 function impactReport(args) {
@@ -216,6 +233,7 @@ function verifyCounts(args) {
 }
 
 function check(name, args) {
+  if (name === consumerTool.name) return reviewForAgent(args)
   if (name === batchTool.name) return prepareBatch(args)
   if (name === verifyTool.name) return verifyCounts(args)
   if (name === projectTool.name) return projectCounts(args)
@@ -274,6 +292,7 @@ export function createSession() {
       let text = 'Provide complete before and after tools/list objects and 1 to 50 synthetic calls with unique short IDs, tool names and argument objects. Keep input within 256 KiB, 24 levels and 16,000 values.'
       if (params.name === coverageTool.name) text = 'Use before and after tools lists and 0 to 50 synthetic calls.'
       if (params.name === impactTool.name) text = 'Provide complete before and after OpenAPI JSON or tool declarations. Optionally include up to 50 synthetic calls with unique short IDs, tool names and argument objects.'
+      if (params.name === consumerTool.name) text = 'Provide inline declarations, synthetic calls and optional owner aliases keyed by call ID.'
       if (params.name === projectTool.name) text = 'Supply 1 to 25 distinct relative .json paths in files. Include before, after or both as inline declarations. Use up to 50 synthetic calls per baseline.'
       return success(id, { isError: true, content: [{ type: 'text', text }] })
     }

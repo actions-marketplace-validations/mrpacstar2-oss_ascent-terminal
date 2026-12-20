@@ -6,14 +6,22 @@
 
 Catch breaking changes to MCP tools, OpenAPI requests and agent tool schemas before merging a pull request. Replay saved calls and try a generated example on your machine. The free checker needs Node.js 20+ and has no runtime dependencies.
 
+## See which consumer breaks
+
+Run `node bin/ascent-terminal.mjs check --demo --out ../ascent-example` from this checkout. Open the local report to compare the search panel with a nightly export and inspect a verified boundary. No setup or account is needed.
+
+- [Prepare one repository](SETUP.md) with `init --dry-run`, `init` and `doctor`.
+- [Review staged changes](WORKFLOW.md), propose a local repair and recheck the same consumer contracts.
+- [Try the optional Remit example](REMIT.md) to see why two valid pages can exceed an approved one-call budget.
+
 ## Try a missed regression
 
 Your saved search asks for **20** items. A change cuts the maximum from 100 to 40. The saved request still passes. Ascent Gate finds that **41** now fails, checks that **40** works, then replays the failing example after a repair.
 
-Run the [npm demo](https://www.npmjs.com/package/ascent-terminal/v/1.5.2) from any directory. No repository or global installation is needed.
+Run the [npm demo](https://www.npmjs.com/package/ascent-terminal/v/1.6.0) from any directory. No repository or global installation is needed.
 
 ~~~sh
-npx ascent-terminal@1.5.2 gate --demo
+npx ascent-terminal@1.6.0 gate --demo
 ~~~
 
 Look for `risk`, then `block` after keeping the test and `clear` after restoring the limit. The demo uses synthetic data and exits 0 when the checks succeed. The terminal explains the results. Add `--explain` to keep the explanation on stderr when piping JSON to another command.
@@ -28,20 +36,20 @@ In a trusted Git repository, stage an intended change to an existing JSON declar
 
 ~~~sh
 git diff --cached --name-only
-npx ascent-terminal@1.5.2 gate --staged api/tools.json
+npx ascent-terminal@1.6.0 gate --staged api/tools.json
 ~~~
 
 This compares the staged version with HEAD. **If `stagedChange` is false**, the selected file matched HEAD and unstaged edits were ignored. Check that you staged the intended change. A new file without a baseline needs manual review.
 
 Add `--out ../ascent-review-01` to save any generated example and passing control in a fresh private folder. Replay the example with `--proof ../ascent-review-01/proof.json` if the file exists. Keep sensitive reports local. See the [Gate guide](GATE.md) for exit codes and supported inputs.
 
-The free CLI can also [check an API change](IMPACT.md), [compare up to 25 files](PROJECT.md), [verify an exported result](VERIFY-PACK.md) or export a CI workflow template with `gate --kit`. Run `npx ascent-terminal@1.5.2 --help` for commands. Without arguments it starts the [local MCP server](LOCAL-MCP.md) and waits for input.
+The free CLI can also [check an API change](IMPACT.md), [compare up to 25 files](PROJECT.md), [verify an exported result](VERIFY-PACK.md) or export a CI workflow template with `gate --kit`. Run `npx ascent-terminal@1.6.0 --help` for commands. Without arguments it starts the [local MCP server](LOCAL-MCP.md) and waits for input.
 
 **For larger batches:** the separate [Ascent CI Pro Kit](https://ascentterminal.com/pro?via=github) costs $29 once for a team. It adds offline batch generation for supported tools, a local schema anonymizer, GitHub job summaries and SARIF reports. The free gate and replay checks work in private repositories under the [licence](LICENSE).
 
 ## Hosted tools for public inputs
 
-The local MCP server offers **six** tools over stdio. The separate [hosted MCP endpoint](https://ascentterminal.com/connect?via=github) offers **17** tools. Remote inputs leave your device. Use the direct offline CLI for private schemas.
+The local MCP server offers **seven** tools over stdio. The separate [hosted MCP endpoint](https://ascentterminal.com/connect?via=github) offers **17** tools. Remote inputs leave your device. Use the direct offline CLI for private schemas.
 
 [Live MCP & OpenAPI URL scanner](https://ascentterminal.com/scan?via=github) · [4,400+ server scorecards](https://ascentterminal.com/servers?via=github) · [2026 MCP benchmark](https://ascentterminal.com/benchmarks?via=github)
 
@@ -63,11 +71,11 @@ The commands below use the full [source checkout](https://github.com/mrpacstar2-
 
 Ask your agent to run `review_project_changes` on each change using public declarations and synthetic calls. Save a failing example as a regression test. Use the [pull request check](pr-check/ascent-project.yml) to catch the same problem next time.
 
-For gaps you want to cover, `prepare_project_batch` drafts a single request for up to ten selected public changes. Check previous results first. Review the data and current price, and obtain explicit approval before using the [paid migration generator](https://apify.com/ascentterminal/ai-tool-migration-test-generator) with a $0.49 maximum. Use `verify_migration_result` on the returned test pack before keeping the cases. All six local tools work without an account and cannot start a purchase. Your client may send inputs to its model provider.
+For gaps you want to cover, `prepare_project_batch` drafts a single request for up to ten selected public changes. Check previous results first. Review the data and current price, and obtain explicit approval before using the [paid migration generator](https://apify.com/ascentterminal/ai-tool-migration-test-generator) with a $0.49 maximum. Use `verify_migration_result` on the returned test pack before keeping the cases. All seven local tools work without an account and cannot start a purchase. Your client may send inputs to its model provider.
 
 ### Give your agent a recurring review task
 
-Add this instruction to the project only if you want local checks on future API edits. Choose the [six-tool local setup](https://ascentterminal.com/workflows/install?via=github#desktop) first. Use public definitions and synthetic examples.
+Add this instruction to the project only if you want local checks on future API edits. Choose the [seven-tool local setup](https://ascentterminal.com/workflows/install?via=github#desktop) first. Use public definitions and synthetic examples.
 
 > When a tool declaration changes, run `review_project_changes` on the baseline, proposed declarations and saved synthetic calls. Explain each regression with `review_release_impact`. Show one failing request and a corrected version, or say which bounds remain untested. Suggest a case to save for the next pull request. Check for an existing pack before proposing new tests. Never send a schema or make a purchase.
 

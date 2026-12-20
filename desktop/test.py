@@ -1,4 +1,4 @@
-"""Check the exact release bytes and run all six MCP tools over stdio with Node 24."""
+"""Check the exact release bytes and run all seven MCP tools over stdio with Node 24."""
 
 import argparse
 import io
@@ -45,6 +45,7 @@ def exercise(root, manifest, checkout):
         ("review_project_changes", {"files": [{"path": path, **replay}]}),
         ("prepare_project_batch", batch),
         ("verify_migration_result", verification),
+        ("review_consumer_impact", {**replay, "owners":{"large":{"consumer":"export","owner":"data"}}}),
         ("prepare_project_batch", {**batch, "execute": True}),
         ("verify_migration_result", {**verification, "result": {}}),
     ]
@@ -79,7 +80,7 @@ def exercise(root, manifest, checkout):
     check(results[0]["serverInfo"]["version"] == manifest["version"], "Incorrect package version")
     names = {name for name, _ in cases}
     for catalog in (results[1], manifest):
-        check(len(catalog["tools"]) == 6 and {t["name"] for t in catalog["tools"]} == names,
+        check(len(catalog["tools"]) == 7 and {t["name"] for t in catalog["tools"]} == names,
               "Unexpected tool list")
     check(all(r.get("isError") is True for r in results[-2:]), "Unsafe or invalid input accepted")
     reports = [r["structuredContent"] for r in results[2:-2]]
@@ -91,6 +92,7 @@ def exercise(root, manifest, checkout):
     draft = reports[4]["draft"]
     check(draft["status"] == "draft" and draft["requires_spending_permission"] is True and
           all(draft[k] is False for k in ("executed", "approved", "billable")), "Expected an unsubmitted draft")
+    check(reports[6]["summary"]["affectedConsumers"] == 1 and reports[6]["suggestion"]["evidence"]["control"] == 40, "Missing repair evidence")
     check(reports[5]["caseCount"] == verification["result"]["caseCount"], "Verification count mismatch")
 
 
@@ -110,7 +112,7 @@ def main():
             manifest = json.loads(archive.read("manifest.json"))
             archive.extractall(root)
         exercise(root, manifest, args.checkout)
-    print("PASS: reproducibility, SHA-256, file inventory, initialization, six tools and two rejected requests")
+    print("PASS: reproducibility, SHA-256, file inventory, initialization, seven tools and two rejected requests")
 
 
 if __name__ == "__main__":

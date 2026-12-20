@@ -1,15 +1,15 @@
-# Install and run Ascent Terminal 1.5.2
+# Install and run Ascent Terminal 1.6.0
 
 Use Node.js 20+ with npm. The package has no runtime dependencies. Gate checks declarations locally. npm may download a package or cache it before execution.
 
 ## Start with a verified archive
 
-Download the archive and checksum from [GitHub release v1.5.2](https://github.com/mrpacstar2-oss/ascent-terminal/releases/tag/v1.5.2). Check that your source, archive and digest all refer to version 1.5.2. In the directory containing `ascent-terminal-1.5.2.tgz`, compare its SHA-256 with the digest from a trusted release.
+Download the archive and checksum from [GitHub release v1.6.0](https://github.com/mrpacstar2-oss/ascent-terminal/releases/tag/v1.6.0). Check that your source, archive and digest all refer to version 1.6.0. In the directory containing `ascent-terminal-1.6.0.tgz`, compare its SHA-256 with the digest from a trusted release.
 
-On Windows, use `Get-FileHash .\ascent-terminal-1.5.2.tgz -Algorithm SHA256`. On macOS or Linux, use `shasum -a 256 ascent-terminal-1.5.2.tgz` or `sha256sum ascent-terminal-1.5.2.tgz`.
+On Windows, use `Get-FileHash .\ascent-terminal-1.6.0.tgz -Algorithm SHA256`. On macOS or Linux, use `shasum -a 256 ascent-terminal-1.6.0.tgz` or `sha256sum ascent-terminal-1.6.0.tgz`.
 
 ~~~sh
-npm exec --offline --yes --ignore-scripts --package=./ascent-terminal-1.5.2.tgz -- ascent-terminal gate --demo
+npm exec --offline --yes --ignore-scripts --package=./ascent-terminal-1.6.0.tgz -- ascent-terminal gate --demo
 ~~~
 
 The demo shows a saved limit of 20 still passing, 41 rejected and 40 passing. It exits 0 when its assertions succeed. The `--ignore-scripts` flag skips installation scripts. The selected CLI still runs.
@@ -17,7 +17,7 @@ The demo shows a saved limit of 20 still passing, 41 rejected and 40 passing. It
 To install the archive in your project, use a trusted release file in a path your team can also access. Run from the project root. The first command updates the project's development dependencies.
 
 ~~~sh
-npm install --save-dev --save-exact --ignore-scripts ./ascent-terminal-1.5.2.tgz
+npm install --save-dev --save-exact --ignore-scripts ./ascent-terminal-1.6.0.tgz
 npm exec --offline -- ascent-terminal --version
 npm exec --offline -- ascent-terminal gate --staged api/tools.json
 ~~~
@@ -26,17 +26,17 @@ Replace `api/tools.json` with a staged declaration path. Read the [Gate guide](G
 
 ## Use the npm registry
 
-Run [ascent-terminal 1.5.2 from npm](https://www.npmjs.com/package/ascent-terminal/v/1.5.2) without cloning the repository. Check the package name and version when npm asks to install it.
+Run [ascent-terminal 1.6.0 from npm](https://www.npmjs.com/package/ascent-terminal/v/1.6.0) without cloning the repository. Check the package name and version when npm asks to install it.
 
 ~~~sh
-npx ascent-terminal@1.5.2 gate --demo
+npx ascent-terminal@1.6.0 gate --demo
 ~~~
 
 To check a change, stage the intended edit to a tracked JSON declaration in a trusted repository. From its root, replace the example path with the one shown by Git. You can use the same pinned command without installing anything globally.
 
 ~~~sh
 git diff --cached --name-only
-npx ascent-terminal@1.5.2 gate --staged api/tools.json
+npx ascent-terminal@1.6.0 gate --staged api/tools.json
 ~~~
 
 If `stagedChange` is false, the selected file matches HEAD. The checker ignores unstaged edits. A newly added file with no baseline returns `review`.
@@ -44,13 +44,13 @@ If `stagedChange` is false, the selected file matches HEAD. The checker ignores 
 For repeat or CI use, pin the package in your development dependencies and commit the reviewed lockfile. Once installed, use `npm exec --offline -- ascent-terminal` followed by the command and its arguments.
 
 ~~~sh
-npm install --save-dev --save-exact --ignore-scripts ascent-terminal@1.5.2
+npm install --save-dev --save-exact --ignore-scripts ascent-terminal@1.6.0
 npm exec --offline -- ascent-terminal --help
 ~~~
 
 ## Connect an MCP client
 
-The same CLI serves six local tools with `ascent-terminal serve` or no arguments. It waits for JSON-RPC on standard input. Point your client at the installed entry point, replacing the absolute path with your own.
+The same CLI serves seven local tools with `ascent-terminal serve` or no arguments. It waits for JSON-RPC on standard input. Point your client at the installed entry point, replacing the absolute path with your own.
 
 ~~~json
 {

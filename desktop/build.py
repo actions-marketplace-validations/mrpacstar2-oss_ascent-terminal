@@ -13,7 +13,7 @@ MODULES = (
     "check-flat", "coverage", "impact", "openapi", "pack-import", "project",
     "protocol", "providers", "replay-calls", "tool",
 )
-FILES = ("manifest.json", "LICENSE", "server.mjs", *("local-mcp/" + name + ".mjs" for name in MODULES))
+FILES = ("manifest.json", "LICENSE", "server.mjs", "workflow/assessment.mjs", *("local-mcp/" + name + ".mjs" for name in MODULES))
 
 
 def read_source(root, relative):

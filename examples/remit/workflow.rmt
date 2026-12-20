@@ -1,0 +1,7 @@
+program export_items
+uses items.page
+budget usd 0.02
+
+fn main() -> List[Int] max 80 {
+  return items.page(80, 0)
+}

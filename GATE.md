@@ -14,13 +14,13 @@ node standalone/ascent-gate.mjs --demo
 
 You should see **20** still passing, **41** rejected, **40** passing, then **risk → block → clear** as the new test is kept and the maximum restored. The demonstration uses synthetic local data and returns 0 if its assertions hold. Add `--out demo-review` to inspect its inputs and proof in a new folder.
 
-Use `node /trusted/path/ascent-gate.mjs` wherever the examples below say `ascent-terminal gate`. With a verified 1.5.2 package archive in the current directory, you can also run the demo through npm offline.
+Use `node /trusted/path/ascent-gate.mjs` wherever the examples below say `ascent-terminal gate`. With a verified 1.6.0 package archive in the current directory, you can also run the demo through npm offline.
 
 ~~~sh
-npm exec --offline --yes --ignore-scripts --package=./ascent-terminal-1.5.2.tgz -- ascent-terminal gate --demo
+npm exec --offline --yes --ignore-scripts --package=./ascent-terminal-1.6.0.tgz -- ascent-terminal gate --demo
 ~~~
 
-See [installation options](NPX.md) for the registry and local CLI. If you used npx, replace `ascent-terminal gate` in the examples below with `npx ascent-terminal@1.5.2 gate`. The interactive demo prints a short explanation to stderr. Add `--explain` to the demo to see it even in a pipe. Stdout remains one JSON record.
+See [installation options](NPX.md) for the registry and local CLI. If you used npx, replace `ascent-terminal gate` in the examples below with `npx ascent-terminal@1.6.0 gate`. The interactive demo prints a short explanation to stderr. Add `--explain` to the demo to see it even in a pipe. Stdout remains one JSON record.
 
 ## Keep a browser example, without Git
 

@@ -93,7 +93,7 @@ function ruleLabel(g,pair){
 }
 
 /** @param {{before: unknown,after: unknown,calls?: any[]}} input */
-export function analyseImpact({before,after,calls=[]}){
+export function analyseImpact({before,after,calls=[]}, observeReplay){
   const a=read(before),b=read(after)
   // Don't interpret a different provider's missing/empty catalogue as MCP retirement.
   if((a.explicitEmpty&&b.source!=='mcp')||(b.explicitEmpty&&a.source!=='mcp'))invalid()
@@ -129,6 +129,9 @@ export function analyseImpact({before,after,calls=[]}){
       impact=assessCoverage(payload)
       if(current.length)replay=replaySavedCalls(payload)
     }catch{review.push({index:i+1,side:'pair',reason:'input_or_limit'});continue}
+    // Deliver each known outcome before one uncertain example sends a pair to review.
+    // No call IDs or argument values are added to the public impact report.
+    if (replay && observeReplay) for (const {id,status} of replay.results) observeReplay(id,status)
     regressions+=replay?.summary.regressions??0
     passing+=replay?.summary.passing??0
     if(impact.status==='review'||replay?.summary.review){

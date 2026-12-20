@@ -6,7 +6,7 @@ The desktop bundle is separate from the [npm CLI](NPX.md). Use the matching sour
  · [SHA-256](https://github.com/mrpacstar2-oss/ascent-terminal/releases/download/v1.4.0/ascent-terminal.mcpb.sha256)
  · [Review the source](https://github.com/mrpacstar2-oss/ascent-terminal/tree/v1.4.0)
 
-The desktop bundle runs six MCP tools locally. You supply the definitions
+The desktop bundle runs seven MCP tools locally. You supply the definitions
 and synthetic calls in the request. The server uses no Ascent account,
 API keys or network calls. Your client can share requests with its model
 provider, so keep customer data, credentials and private logs out of examples.
@@ -68,10 +68,11 @@ example for the next proposed change. This checks supported input rules only.
 | Check up to 25 inline definitions and get counts only | `review_project_changes` |
 | Draft a request for selected public changes | `prepare_project_batch` |
 | Check an existing migration result against the original input | `verify_migration_result` |
+| Review synthetic contracts by consumer and propose a repair | `review_consumer_impact` |
 
 Each message must fit within 512 KiB. A draft contains the selected public
 schemas and stays unsubmitted. Running an external service separately can
-incur charges and requires explicit spending approval. None of the six tools
+incur charges and requires explicit spending approval. None of the seven tools
 submits the draft. For a repeated check, use the [pull request workflow](PROJECT.md).
 
 ## Rebuild and test
@@ -79,7 +80,7 @@ submits the draft. For a repeated check, use the [pull request workflow](PROJECT
 From a reviewed release checkout, use Python 3.10 or newer and Node.js 24.
 Choose a fresh output directory. The builder writes the bundle and a SHA-256
 sidecar. The test checks the exact bytes, unpacks a temporary copy and sends
-JSON-RPC requests to all six tools.
+JSON-RPC requests to all seven tools.
 
 ~~~sh
 python -B desktop/build.py . dist/ascent-terminal.mcpb

@@ -1,0 +1,4 @@
+# One cent per synthetic page. No live adapter is involved.
+capability items.page(page_size: Int, offset: Int) -> List[Int] max 80
+  cost 0.01
+  idempotent

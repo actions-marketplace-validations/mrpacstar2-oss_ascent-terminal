@@ -1,0 +1,6 @@
+# Synthetic example only. Never selected by the Git check.
+[budget]
+max_usd = 0.02
+
+[grant."items.page"]
+max_calls = 2

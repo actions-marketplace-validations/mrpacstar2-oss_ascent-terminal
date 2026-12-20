@@ -1,5 +1,5 @@
 {
   "name": "ascent-terminal",
-  "version": "1.5.2",
+  "version": "1.6.0",
   "description": "Check OpenAPI and AI tool changes locally before release. Replay saved requests, find missing boundary tests and verify the fix with synthetic examples."
 }

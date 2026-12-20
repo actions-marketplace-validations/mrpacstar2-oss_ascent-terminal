@@ -1,0 +1,11 @@
+program export_items
+uses items.page
+budget usd 0.02
+
+type Export = { first: List[Int] max 80, second: List[Int] max 80 }
+
+fn main() -> Export {
+  let first = items.page(40, 0)
+  let second = items.page(40, 40)
+  return { first: first, second: second }
+}

@@ -1,4 +1,12 @@
-# Ascent Terminal 1.5.2
+# Ascent Terminal 1.6.0
+
+- Set up one reviewed repository configuration, see which synthetic consumer requests fail and check future changes from the Git index or PR merge revision.
+- Review an offline repair for a single narrowed MCP integer maximum. Verify a separate candidate without modifying repository files.
+- Export an aggregate HTML preview, keep local owner details private and inspect consumer impact with a seventh read-only MCP tool.
+- Try the optional pinned Remit integration. It checks a declared workflow against the approved host and policy. The bundled offline example verifies the order of all 80 records over two pages.
+- Existing Gate, impact and project commands keep their output and exit behaviour.
+
+## Ascent Terminal 1.5.2
 
 - The demo now explains how 20, 41 and 40 behave in an interactive terminal. Add `--explain` to keep that explanation when redirecting output. JSON stdout and exit codes stay compatible.
 - Staged checks report `stagedChange`. If the selected file matches HEAD, check for unstaged edits before relying on a clear result.

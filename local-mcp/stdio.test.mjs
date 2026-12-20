@@ -44,7 +44,7 @@ function run(messages, finalNewline = true) {
   return messagesOut
 }
 
-test('negotiates a version, ignores notifications and advertises six local tools', () => {
+test('negotiates a version, ignores notifications and advertises seven local tools', () => {
   const replies = run([
     init('future'), rpc('early', 'tools/list'), ready, rpc(undefined, 'notifications/cancelled'),
     rpc('alive', 'ping'), rpc(1, 'tools/list'), rpc(2, 'prompts/list'),
@@ -58,7 +58,7 @@ test('negotiates a version, ignores notifications and advertises six local tools
   assert.equal(replies[1].error.code, -32002)
   assert.deepEqual(replies[2].result, {})
   const { tools } = replies[3].result
-  assert.deepEqual(tools.map(t => t.name), ['replay_saved_calls','check_call_coverage','review_release_impact','review_project_changes','prepare_project_batch','verify_migration_result'])
+  assert.deepEqual(tools.map(t => t.name), ['replay_saved_calls','check_call_coverage','review_release_impact','review_project_changes','prepare_project_batch','verify_migration_result','review_consumer_impact'])
   const { annotations, inputSchema } = tools[0]
   assert.equal(annotations.readOnlyHint, true)
   assert.equal(annotations.openWorldHint, false)
@@ -112,6 +112,18 @@ test('negotiates a version, ignores notifications and advertises six local tools
   assert.deepEqual(verify.inputSchema.required, ['input', 'result'])
   assert.equal(replies[4].error.code, -32601)
   assert.equal(replies[5].error.code, -32602)
+})
+
+test('consumer impact returns a verified patch, omits arguments and rejects side effects', () => {
+  const args = {...sample, owners:{large:{consumer:'nightly',owner:'data'}}}
+  const check=(id,arguments_)=>rpc(id,'tools/call',{name:'review_consumer_impact',arguments:arguments_})
+  const rows=run([init(),ready,check(1,args),check(2,{...args,apply:true}),check(3,{...args,owners:{nope:args.owners.large}})])
+  const report=rows[1].result.structuredContent
+  assert.equal(report.summary.affectedConsumers,1)
+  assert.equal(report.consumers[0].owner,'data')
+  assert.equal(report.suggestion.evidence.rejected,41)
+  assert.doesNotMatch(JSON.stringify(rows),/synthetic-π|fixture/)
+  assert.ok(rows.slice(2).every(r=>r.result.isError && !r.result.structuredContent))
 })
 
 test('matches the shared checker on regressions, repairs, baseline errors and unsupported rules', () => {

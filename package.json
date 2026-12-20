@@ -1,6 +1,6 @@
 {
   "name": "ascent-terminal",
-  "version": "1.5.2",
+  "version": "1.6.0",
   "description": "Check MCP and OpenAPI changes offline, replay saved calls and generate a failing boundary example for CI.",
   "type": "module",
   "engines": {
@@ -13,6 +13,11 @@
   "files": [
     "bin/ascent-terminal.mjs",
     "server.mjs",
+    "workflow/*.mjs",
+    "examples/remit",
+    "SETUP.md",
+    "WORKFLOW.md",
+    "REMIT.md",
     "impact.mjs",
     "project.mjs",
     "local-mcp/check-flat.mjs",
