@@ -4,7 +4,23 @@
 [![Ascent Terminal MCP connector](https://glama.ai/mcp/connectors/com.ascentterminal/ascent-terminal/badges/score.svg)](https://glama.ai/mcp/connectors/com.ascentterminal/ascent-terminal)
 [![GitHub Marketplace Action](https://img.shields.io/badge/GitHub%20Marketplace-Ascent%20Action-1f6feb?logo=githubactions&logoColor=white)](https://github.com/marketplace/actions/ascent-terminal-saved-calls)
 
-Catch breaking changes to MCP tools, OpenAPI requests and agent tool schemas before merging a pull request. Replay saved calls and try a generated example on your machine. The free checker needs Node.js 20+ and has no runtime dependencies.
+**You changed a tool. What did it break?** Paste this to your coding agent, in the project that has your MCP server:
+
+~~~text
+Set up Ascent in this project by following https://ascentterminal.com/setup.md
+~~~
+
+It saves today's tool list and a few example calls, connects the free check and adds one short rule to your `AGENTS.md` or `CLAUDE.md`. After that, an agent that changes a tool finds out which calls it breaks before it says the work is done. Free, no account. Your agent is told to show you each change first. [Read the steps it follows](https://ascentterminal.com/setup.md).
+
+**Rather keep everything on your machine?** [Download one file](https://ascentterminal.com/check.mjs) and compare two saved tool lists. It has no dependencies and opens no network connection.
+
+~~~sh
+node check.mjs old.json new.json calls.json
+~~~
+
+**Is the server already online?** Ask your agent to call `check_live_server` with its public address. If it opens without a sign-in, Ascent reads the tool list from outside, remembers it and says what changed since last time.
+
+The rest of this page covers the npm package, which also checks OpenAPI requests and other tool schemas. It needs Node.js 20+ and has no runtime dependencies.
 
 ## See which consumer breaks
 
@@ -49,7 +65,7 @@ The free CLI can also [check an API change](IMPACT.md), [compare up to 25 files]
 
 ## Hosted tools for public inputs
 
-The local MCP server offers **seven** tools over stdio. The separate [hosted MCP endpoint](https://ascentterminal.com/connect?via=github) offers **17** tools. Remote inputs leave your device. Use the direct offline CLI for private schemas.
+The local MCP server offers **seven** tools over stdio. The separate [hosted MCP endpoint](https://ascentterminal.com/connect?via=github) offers **18** tools. Remote inputs leave your device. Use the direct offline CLI for private schemas.
 
 [Live MCP & OpenAPI URL scanner](https://ascentterminal.com/scan?via=github) · [4,400+ server scorecards](https://ascentterminal.com/servers?via=github) · [2026 MCP benchmark](https://ascentterminal.com/benchmarks?via=github)
 
@@ -134,7 +150,7 @@ node coverage.mjs --before pr-check/tools.json --after examples/reduced-limit.js
 | Agent skill | Review [ascent-pr-review](skills/ascent-pr-review/SKILL.md) and its bundled offline runner. |
 | Pull requests | [Setup guide](pr-check/README.md) and [inert workflow template](pr-check/ascent-pr.yml) for tool-list changes. |
 | Local MCP | Run [server.mjs](LOCAL-MCP.md) over stdio for local replay and coverage checks. No listening port or service to configure. |
-| Hosted MCP | Connect [mcp.json](mcp.json) to 17 read-only tools (including `audit_mcp_token_tax`, `check_provider_schema_compatibility` and `search_mcp_directory`). Remote inputs leave the device. |
+| Hosted MCP | Connect [mcp.json](mcp.json) to 18 read-only tools (including `replay_saved_calls`, `check_live_server` and `check_provider_schema_compatibility`). Remote inputs leave the device. |
 | Existing CI | Call [the composite action](action.yml) from a reviewed workflow as shown below. |
 
 ~~~sh
